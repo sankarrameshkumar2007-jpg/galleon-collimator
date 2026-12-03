@@ -96,6 +96,11 @@
             font-weight: bold
         }
 
+        #objective {
+            color: #a9dce0;
+            margin: 5px
+        }
+
         .progress {
             width: min(85vw, 600px);
             height: 12px;
@@ -123,20 +128,21 @@
 <body>
     <header>
         <h1>⚓ GALLEON COLLIMATOR</h1>
-        <div class="subtitle">PHASE 6 — FIVE LEVEL CAMPAIGN</div>
+        <div class="subtitle">PHASE 7 — PUZZLE CHALLENGES</div>
     </header>
 
     <div class="hud">
         <div class="panel"><small>LEVEL</small><strong id="level">01 / 05</strong></div>
         <div class="panel"><small>ACTIONS</small><strong id="actions">0</strong></div>
         <div class="panel"><small>GRAVITY</small><strong id="gravity">DOWN ↓</strong></div>
-        <div class="panel"><small>STARS</small><strong id="stars">0 / 5</strong></div>
+        <div class="panel"><small>STARS</small><strong id="stars">0 / 15</strong></div>
         <div class="panel"><small>STATUS</small><strong id="status">READY</strong></div>
     </div>
 
     <div class="progress">
         <div id="progressFill"></div>
     </div>
+    <div id="objective">Objective: Align the beam with the target.</div>
     <canvas id="game" width="850" height="480"></canvas>
 
     <div class="controls">
@@ -146,12 +152,12 @@
         <button onclick="resetCampaign()">Restart Campaign</button>
     </div>
 
-    <div id="message">Complete all five levels to restore the galleon's energy system!</div>
+    <div id="message">Study each level and find the correct beam angle!</div>
 
     <div class="instructions">
-        Use A / D or arrow keys to rotate the collimator.<br>
-        Every five actions, gravity changes and moves the cannon ballast.<br>
-        Align the beam with the target without hitting an obstacle.
+        A / Left Arrow = rotate left. D / Right Arrow = rotate right.<br>
+        Each action rotates the collimator by 15 degrees.<br>
+        Gravity shifts every five actions. Avoid obstacles and align the target.
     </div>
 
     <script>
@@ -166,80 +172,81 @@
         const levels = [
             {
                 name: "The Broken Deck",
-                emitter: { x: 85, y: 240 }, mirror: { x: 400, y: 240 }, target: { x: 755, y: 240 },
+                description: "A simple alignment challenge.",
+                targetY: 240, initialAngle: 0, par: 2,
                 obstacles: [
-                    { x: 220, y: 125, w: 65, h: 75 },
-                    { x: 570, y: 335, w: 80, h: 60 }
+                    { x: 220, y: 100, w: 65, h: 75 },
+                    { x: 560, y: 335, w: 80, h: 60 }
                 ]
             },
             {
                 name: "The Cargo Chamber",
-                emitter: { x: 85, y: 240 }, mirror: { x: 400, y: 240 }, target: { x: 755, y: 240 },
+                description: "Aim above the cargo boxes.",
+                targetY: 140, initialAngle: 0, par: 4,
                 obstacles: [
-                    { x: 210, y: 80, w: 70, h: 90 },
-                    { x: 540, y: 300, w: 90, h: 70 },
-                    { x: 600, y: 105, w: 45, h: 90 }
+                    { x: 220, y: 285, w: 75, h: 90 },
+                    { x: 480, y: 250, w: 90, h: 100 },
+                    { x: 590, y: 60, w: 55, h: 95 }
                 ]
             },
             {
                 name: "The Sunken Passage",
-                emitter: { x: 85, y: 240 }, mirror: { x: 400, y: 240 }, target: { x: 755, y: 240 },
+                description: "Guide the beam beneath the upper supports.",
+                targetY: 350, initialAngle: 0, par: 4,
                 obstacles: [
-                    { x: 190, y: 300, w: 75, h: 90 },
-                    { x: 530, y: 65, w: 80, h: 110 },
-                    { x: 620, y: 310, w: 70, h: 70 },
-                    { x: 300, y: 75, w: 45, h: 65 }
+                    { x: 180, y: 75, w: 80, h: 100 },
+                    { x: 400, y: 80, w: 65, h: 100 },
+                    { x: 540, y: 110, w: 75, h: 80 },
+                    { x: 610, y: 300, w: 90, h: 70 }
                 ]
             },
             {
                 name: "The Cannon Hall",
-                emitter: { x: 85, y: 240 }, mirror: { x: 400, y: 240 }, target: { x: 755, y: 240 },
+                description: "Navigate a narrow beam corridor.",
+                targetY: 170, initialAngle: 0, par: 6,
                 obstacles: [
-                    { x: 200, y: 80, w: 85, h: 100 },
-                    { x: 520, y: 290, w: 100, h: 90 },
-                    { x: 600, y: 80, w: 65, h: 100 },
-                    { x: 310, y: 340, w: 60, h: 55 }
+                    { x: 180, y: 275, w: 90, h: 120 },
+                    { x: 330, y: 65, w: 75, h: 105 },
+                    { x: 490, y: 260, w: 100, h: 125 },
+                    { x: 610, y: 60, w: 70, h: 100 }
                 ]
             },
             {
                 name: "The Captain's Vault",
-                emitter: { x: 85, y: 240 }, mirror: { x: 400, y: 240 }, target: { x: 755, y: 240 },
+                description: "The final precision alignment challenge.",
+                targetY: 320, initialAngle: 0, par: 7,
                 obstacles: [
-                    { x: 180, y: 80, w: 80, h: 105 },
-                    { x: 290, y: 310, w: 80, h: 95 },
-                    { x: 510, y: 70, w: 90, h: 110 },
-                    { x: 600, y: 310, w: 90, h: 90 },
-                    { x: 680, y: 125, w: 40, h: 70 }
+                    { x: 170, y: 75, w: 85, h: 115 },
+                    { x: 290, y: 280, w: 80, h: 120 },
+                    { x: 440, y: 75, w: 80, h: 110 },
+                    { x: 560, y: 260, w: 90, h: 120 },
+                    { x: 680, y: 80, w: 50, h: 100 }
                 ]
             }
         ];
 
-        let levelIndex = 0;
-        let angle = 0, actions = 0, gravityIndex = 0;
+        let levelIndex = 0, angle = 0, actions = 0, gravityIndex = 0;
         let gameOver = false, won = false, campaignComplete = false;
-        let cannon = { x: 400, y: 390 };
+        let totalStars = 0, levelStars = 0;
+        let cannon = { x: 400, y: 410 };
         let obstacles = [];
-
         const emitter = { x: 85, y: 240 };
         const mirror = { x: 400, y: 240 };
         const target = { x: 755, y: 240 };
 
         function loadLevel() {
-            const data = levels[levelIndex];
-            obstacles = data.obstacles.map(o => ({ ...o }));
-            angle = 0; actions = 0; gravityIndex = 0;
+            const L = levels[levelIndex];
+            obstacles = L.obstacles.map(o => ({ ...o }));
+            angle = L.initialAngle;
+            actions = 0; gravityIndex = 0;
             gameOver = false; won = false;
-            cannon = { x: 400, y: 390 };
-            emitter.x = data.emitter.x;
-            emitter.y = data.emitter.y;
-            mirror.x = data.mirror.x;
-            mirror.y = data.mirror.y;
-            target.x = data.target.x;
-            target.y = data.target.y;
+            cannon = { x: 400, y: 410 };
+            target.y = L.targetY;
+            document.getElementById("objective").textContent =
+                "Level " + (levelIndex + 1) + ": " + L.name + " — " + L.description;
             document.getElementById("message").textContent =
-                "Level " + (levelIndex + 1) + ": " + data.name + ". Align the beam!";
-            updateHUD();
-            draw();
+                "Find the correct angle and reach the target!";
+            updateHUD(); draw();
         }
 
         function updateHUD() {
@@ -247,8 +254,7 @@
                 String(levelIndex + 1).padStart(2, "0") + " / 05";
             document.getElementById("actions").textContent = actions;
             document.getElementById("gravity").textContent = gravityNames[gravityIndex];
-            document.getElementById("stars").textContent =
-                (levelIndex + (campaignComplete ? 1 : 0)) + " / 5";
+            document.getElementById("stars").textContent = totalStars + " / 15";
             document.getElementById("status").textContent =
                 campaignComplete ? "COMPLETE" : won ? "WON" : gameOver ? "FAILED" : "ACTIVE";
             document.getElementById("progressFill").style.width =
@@ -276,8 +282,7 @@
 
         function drawObstacles() {
             obstacles.forEach(o => {
-                ctx.fillStyle = "#98613a";
-                ctx.fillRect(o.x, o.y, o.w, o.h);
+                ctx.fillStyle = "#98613a"; ctx.fillRect(o.x, o.y, o.w, o.h);
                 ctx.strokeStyle = "#d6a76b"; ctx.lineWidth = 3;
                 ctx.strokeRect(o.x, o.y, o.w, o.h);
                 ctx.beginPath();
@@ -290,12 +295,12 @@
         function rayInfo() {
             const r = angle * Math.PI / 180;
             const ray = { x: Math.cos(2 * r), y: Math.sin(2 * r) };
-            const end = { x: mirror.x + ray.x * 430, y: mirror.y + ray.y * 430 };
+            const end = { x: mirror.x + ray.x * 500, y: mirror.y + ray.y * 500 };
             let blocked = false, firstHit = 1;
 
             obstacles.forEach(o => {
-                for (let i = 0; i <= 100; i++) {
-                    const t = i / 100;
+                for (let i = 0; i <= 150; i++) {
+                    const t = i / 150;
                     const x = mirror.x + (end.x - mirror.x) * t;
                     const y = mirror.y + (end.y - mirror.y) * t;
                     if (x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h) {
@@ -309,37 +314,32 @@
                 const t = (target.x - mirror.x) / ray.x;
                 if (t > 0) {
                     const y = mirror.y + ray.y * t;
-                    hit = Math.abs(y - target.y) < 25 && t / 430 < firstHit;
+                    hit = Math.abs(y - target.y) < 22 && t / 500 < firstHit;
                 }
             }
             return { ray, blocked, hit, firstHit };
         }
 
         function draw() {
-            background();
-            drawObstacles();
+            background(); drawObstacles();
 
-            // Emitter
             ctx.fillStyle = "#b7c8ce";
             ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 17, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#35e7ff";
             ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 8, 0, Math.PI * 2); ctx.fill();
 
-            // Beam
             const result = rayInfo();
             ctx.save();
             ctx.strokeStyle = result.blocked ? "#ff8a45" : "#42efff";
             ctx.lineWidth = 4; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 13;
-            ctx.beginPath();
-            ctx.moveTo(emitter.x, emitter.y);
+            ctx.beginPath(); ctx.moveTo(emitter.x, emitter.y);
             ctx.lineTo(mirror.x, mirror.y);
             ctx.lineTo(
-                mirror.x + result.ray.x * 430 * result.firstHit,
-                mirror.y + result.ray.y * 430 * result.firstHit
+                mirror.x + result.ray.x * 500 * result.firstHit,
+                mirror.y + result.ray.y * 500 * result.firstHit
             );
             ctx.stroke(); ctx.restore();
 
-            // Mirror
             ctx.save();
             ctx.translate(mirror.x, mirror.y);
             ctx.rotate(angle * Math.PI / 180);
@@ -347,40 +347,35 @@
             ctx.fillStyle = "#55eaff"; ctx.fillRect(-45, -2, 90, 4);
             ctx.restore();
 
-            // Target
-            ctx.strokeStyle = won || campaignComplete ? "#55ff9b" : "#f4c75e";
+            ctx.strokeStyle = won ? "#55ff9b" : "#f4c75e";
             ctx.lineWidth = 5;
             ctx.beginPath(); ctx.arc(target.x, target.y, 27, 0, Math.PI * 2); ctx.stroke();
             ctx.beginPath(); ctx.arc(target.x, target.y, 13, 0, Math.PI * 2); ctx.stroke();
 
-            // Ballast
             ctx.fillStyle = "#9a7043"; ctx.fillRect(cannon.x - 28, cannon.y - 22, 56, 44);
             ctx.fillStyle = "#4d6670";
             ctx.beginPath(); ctx.arc(cannon.x, cannon.y, 17, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#d0a75c";
-            ctx.beginPath(); ctx.arc(cannon.x, cannon.y, 8, 0, Math.PI * 2); ctx.fill();
 
-            // Gravity indicator
             const v = gravityVectors[gravityIndex];
             ctx.strokeStyle = "#ffbd62"; ctx.lineWidth = 5;
             ctx.beginPath(); ctx.moveTo(770, 65);
             ctx.lineTo(770 + v.x * 35, 65 + v.y * 35); ctx.stroke();
 
             ctx.fillStyle = "white"; ctx.font = "12px Arial";
-            ctx.fillText("BEAM SOURCE", 45, 205);
+            ctx.fillText("SOURCE", 50, 205);
             ctx.fillText("COLLIMATOR", 360, 290);
-            ctx.fillText("TARGET", 730, 200);
+            ctx.fillText("TARGET", 730, target.y - 42);
             ctx.fillText("BALLAST", cannon.x - 25, cannon.y + 37);
             ctx.fillText("GRAVITY", 735, 28);
 
             if (won || campaignComplete) {
                 ctx.fillStyle = "rgba(0,0,0,.75)";
                 ctx.fillRect(150, 165, 550, 120);
-                ctx.fillStyle = "#62ffad"; ctx.font = "bold 29px Arial";
+                ctx.fillStyle = "#62ffad"; ctx.font = "bold 28px Arial";
                 ctx.textAlign = "center";
-                ctx.fillText(campaignComplete ? "CAMPAIGN COMPLETED!" : "LEVEL COMPLETED!", 425, 215);
-                ctx.font = "17px Arial";
-                ctx.fillText(campaignComplete ? "You restored the galleon!" : "Preparing next level...", 425, 250);
+                ctx.fillText(campaignComplete ? "CAMPAIGN COMPLETED!" : "LEVEL COMPLETED!", 425, 210);
+                ctx.font = "20px Arial";
+                ctx.fillText("Stars earned: " + levelStars, 425, 250);
                 ctx.textAlign = "left";
             }
 
@@ -393,7 +388,7 @@
             }
         }
 
-        function collision() {
+        function checkCollision() {
             for (const o of obstacles) {
                 if (cannon.x + 24 > o.x && cannon.x - 24 < o.x + o.w &&
                     cannon.y + 24 > o.y && cannon.y - 24 < o.y + o.h) return true;
@@ -401,8 +396,31 @@
             return Math.hypot(cannon.x - mirror.x, cannon.y - mirror.y) < 55;
         }
 
+        function completeLevel() {
+            won = true;
+            const par = levels[levelIndex].par;
+            levelStars = actions <= par ? 3 : actions <= par + 3 ? 2 : 1;
+            totalStars += levelStars;
+            document.getElementById("message").textContent =
+                "Level completed! You earned " + levelStars + " stars!";
+            updateHUD(); draw();
+
+            setTimeout(() => {
+                if (levelIndex < 4) {
+                    levelIndex++;
+                    loadLevel();
+                } else {
+                    campaignComplete = true;
+                    updateHUD(); draw();
+                    document.getElementById("message").textContent =
+                        "Amazing! All five puzzle levels are complete!";
+                }
+            }, 1800);
+        }
+
         function rotate(direction) {
             if (gameOver || won || campaignComplete) return;
+
             angle = (angle + direction * 15 + 180) % 180;
             actions++;
 
@@ -412,44 +430,25 @@
                 cannon.x = Math.max(55, Math.min(795, cannon.x + v.x * 45));
                 cannon.y = Math.max(55, Math.min(410, cannon.y + v.y * 45));
 
-                if (collision()) {
+                if (checkCollision()) {
                     gameOver = true;
                     document.getElementById("message").textContent =
-                        "Ballast collision! Restart this level and try again.";
-                } else {
-                    document.getElementById("message").textContent =
-                        "Gravity shifted to " + gravityNames[gravityIndex];
+                        "Ballast collision! Restart the level.";
                 }
             }
 
             const result = rayInfo();
-
             if (!gameOver && result.hit) {
-                won = true;
-                updateHUD();
-                draw();
-                document.getElementById("message").textContent =
-                    "Level " + (levelIndex + 1) + " completed! Great work!";
-
-                setTimeout(() => {
-                    if (levelIndex < 4) {
-                        levelIndex++;
-                        loadLevel();
-                    } else {
-                        campaignComplete = true;
-                        updateHUD();
-                        draw();
-                        document.getElementById("message").textContent =
-                            "Congratulations! You completed all five levels!";
-                    }
-                }, 1500);
-            } else {
-                if (!gameOver && result.blocked) {
-                    document.getElementById("message").textContent =
-                        "Beam blocked! Find a clear path.";
-                }
-                updateHUD(); draw();
+                completeLevel();
+                return;
             }
+
+            if (!gameOver) {
+                document.getElementById("message").textContent =
+                    result.blocked ? "Beam blocked! Find another angle." :
+                        "Keep adjusting. Target height: " + target.y + " px.";
+            }
+            updateHUD(); draw();
         }
 
         function restartLevel() {
@@ -458,7 +457,8 @@
         }
 
         function resetCampaign() {
-            levelIndex = 0; campaignComplete = false;
+            levelIndex = 0; totalStars = 0; levelStars = 0;
+            campaignComplete = false;
             loadLevel();
         }
 
