@@ -31,8 +31,8 @@
         }
 
         .subtitle {
-            margin-top: 7px;
-            color: #a9c5cb
+            color: #a9c5cb;
+            margin-top: 7px
         }
 
         .hud {
@@ -68,8 +68,7 @@
             height: auto;
             margin: 5px auto;
             border: 4px solid #9b7547;
-            border-radius: 10px;
-            background: #092b3b
+            border-radius: 10px
         }
 
         .controls {
@@ -97,6 +96,22 @@
             font-weight: bold
         }
 
+        .progress {
+            width: min(85vw, 600px);
+            height: 12px;
+            background: #263c45;
+            border-radius: 20px;
+            margin: 10px auto;
+            overflow: hidden
+        }
+
+        #progressFill {
+            height: 100%;
+            width: 0%;
+            background: #5de4c0;
+            transition: width .3s
+        }
+
         .instructions {
             color: #b6cbd0;
             line-height: 1.7;
@@ -108,149 +123,175 @@
 <body>
     <header>
         <h1>⚓ GALLEON COLLIMATOR</h1>
-        <div class="subtitle">PHASE 5 — OBSTACLES & COLLISION SYSTEM</div>
+        <div class="subtitle">PHASE 6 — FIVE LEVEL CAMPAIGN</div>
     </header>
 
     <div class="hud">
-        <div class="panel"><small>LEVEL</small><strong>01 / 05</strong></div>
+        <div class="panel"><small>LEVEL</small><strong id="level">01 / 05</strong></div>
         <div class="panel"><small>ACTIONS</small><strong id="actions">0</strong></div>
         <div class="panel"><small>GRAVITY</small><strong id="gravity">DOWN ↓</strong></div>
-        <div class="panel"><small>OBSTACLES</small><strong id="obstacles">3</strong></div>
+        <div class="panel"><small>STARS</small><strong id="stars">0 / 5</strong></div>
         <div class="panel"><small>STATUS</small><strong id="status">READY</strong></div>
     </div>
 
+    <div class="progress">
+        <div id="progressFill"></div>
+    </div>
     <canvas id="game" width="850" height="480"></canvas>
 
     <div class="controls">
         <button onclick="rotate(-1)">↶ Rotate Left (A)</button>
         <button onclick="rotate(1)">Rotate Right (D) ↷</button>
-        <button onclick="restart()">Restart Level</button>
+        <button onclick="restartLevel()">Restart Level</button>
+        <button onclick="resetCampaign()">Restart Campaign</button>
     </div>
 
-    <div id="message">Avoid obstacles and direct the beam into the target!</div>
+    <div id="message">Complete all five levels to restore the galleon's energy system!</div>
 
     <div class="instructions">
-        <b>Controls:</b> A / Left Arrow = rotate left. D / Right Arrow = rotate right.<br>
-        Every 5 actions gravity changes direction and moves the ballast.<br>
-        Avoid the wooden crates, metal supports and cannon ballast.
+        Use A / D or arrow keys to rotate the collimator.<br>
+        Every five actions, gravity changes and moves the cannon ballast.<br>
+        Align the beam with the target without hitting an obstacle.
     </div>
 
     <script>
         const canvas = document.getElementById("game");
         const ctx = canvas.getContext("2d");
 
-        let angle = 0, actions = 0, gravityIndex = 0;
-        let gameOver = false, won = false;
-        let collisionFlash = 0;
-
-        const emitter = { x: 85, y: 240 };
-        const mirror = { x: 400, y: 240 };
-        const target = { x: 755, y: 240 };
-        let cannon = { x: 400, y: 390 };
-
         const gravityNames = ["DOWN ↓", "LEFT ←", "UP ↑", "RIGHT →"];
         const gravityVectors = [
             { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }, { x: 1, y: 0 }
         ];
 
-        const obstacles = [
-            { x: 220, y: 130, w: 65, h: 75, type: "crate", name: "WOODEN CRATE" },
-            { x: 570, y: 330, w: 80, h: 65, type: "crate", name: "SUPPLY BOX" },
-            { x: 570, y: 95, w: 35, h: 105, type: "metal", name: "METAL SUPPORT" }
+        const levels = [
+            {
+                name: "The Broken Deck",
+                emitter: { x: 85, y: 240 }, mirror: { x: 400, y: 240 }, target: { x: 755, y: 240 },
+                obstacles: [
+                    { x: 220, y: 125, w: 65, h: 75 },
+                    { x: 570, y: 335, w: 80, h: 60 }
+                ]
+            },
+            {
+                name: "The Cargo Chamber",
+                emitter: { x: 85, y: 240 }, mirror: { x: 400, y: 240 }, target: { x: 755, y: 240 },
+                obstacles: [
+                    { x: 210, y: 80, w: 70, h: 90 },
+                    { x: 540, y: 300, w: 90, h: 70 },
+                    { x: 600, y: 105, w: 45, h: 90 }
+                ]
+            },
+            {
+                name: "The Sunken Passage",
+                emitter: { x: 85, y: 240 }, mirror: { x: 400, y: 240 }, target: { x: 755, y: 240 },
+                obstacles: [
+                    { x: 190, y: 300, w: 75, h: 90 },
+                    { x: 530, y: 65, w: 80, h: 110 },
+                    { x: 620, y: 310, w: 70, h: 70 },
+                    { x: 300, y: 75, w: 45, h: 65 }
+                ]
+            },
+            {
+                name: "The Cannon Hall",
+                emitter: { x: 85, y: 240 }, mirror: { x: 400, y: 240 }, target: { x: 755, y: 240 },
+                obstacles: [
+                    { x: 200, y: 80, w: 85, h: 100 },
+                    { x: 520, y: 290, w: 100, h: 90 },
+                    { x: 600, y: 80, w: 65, h: 100 },
+                    { x: 310, y: 340, w: 60, h: 55 }
+                ]
+            },
+            {
+                name: "The Captain's Vault",
+                emitter: { x: 85, y: 240 }, mirror: { x: 400, y: 240 }, target: { x: 755, y: 240 },
+                obstacles: [
+                    { x: 180, y: 80, w: 80, h: 105 },
+                    { x: 290, y: 310, w: 80, h: 95 },
+                    { x: 510, y: 70, w: 90, h: 110 },
+                    { x: 600, y: 310, w: 90, h: 90 },
+                    { x: 680, y: 125, w: 40, h: 70 }
+                ]
+            }
         ];
 
-        function resetObstacles() {
-            obstacles[0] = { x: 220, y: 130, w: 65, h: 75, type: "crate", name: "WOODEN CRATE" };
-            obstacles[1] = { x: 570, y: 330, w: 80, h: 65, type: "crate", name: "SUPPLY BOX" };
-            obstacles[2] = { x: 570, y: 95, w: 35, h: 105, type: "metal", name: "METAL SUPPORT" };
+        let levelIndex = 0;
+        let angle = 0, actions = 0, gravityIndex = 0;
+        let gameOver = false, won = false, campaignComplete = false;
+        let cannon = { x: 400, y: 390 };
+        let obstacles = [];
+
+        const emitter = { x: 85, y: 240 };
+        const mirror = { x: 400, y: 240 };
+        const target = { x: 755, y: 240 };
+
+        function loadLevel() {
+            const data = levels[levelIndex];
+            obstacles = data.obstacles.map(o => ({ ...o }));
+            angle = 0; actions = 0; gravityIndex = 0;
+            gameOver = false; won = false;
+            cannon = { x: 400, y: 390 };
+            emitter.x = data.emitter.x;
+            emitter.y = data.emitter.y;
+            mirror.x = data.mirror.x;
+            mirror.y = data.mirror.y;
+            target.x = data.target.x;
+            target.y = data.target.y;
+            document.getElementById("message").textContent =
+                "Level " + (levelIndex + 1) + ": " + data.name + ". Align the beam!";
+            updateHUD();
+            draw();
         }
 
-        function hud() {
+        function updateHUD() {
+            document.getElementById("level").textContent =
+                String(levelIndex + 1).padStart(2, "0") + " / 05";
             document.getElementById("actions").textContent = actions;
             document.getElementById("gravity").textContent = gravityNames[gravityIndex];
-            document.getElementById("obstacles").textContent = obstacles.length;
-            document.getElementById("status").textContent = won ? "WON" : gameOver ? "FAILED" : "ACTIVE";
+            document.getElementById("stars").textContent =
+                (levelIndex + (campaignComplete ? 1 : 0)) + " / 5";
+            document.getElementById("status").textContent =
+                campaignComplete ? "COMPLETE" : won ? "WON" : gameOver ? "FAILED" : "ACTIVE";
+            document.getElementById("progressFill").style.width =
+                ((levelIndex + (campaignComplete ? 1 : 0)) / 5 * 100) + "%";
         }
 
         function background() {
             ctx.fillStyle = "#092b3b"; ctx.fillRect(0, 0, 850, 480);
-
             for (let i = 0; i < 15; i++) {
                 ctx.strokeStyle = "rgba(100,190,200,.12)";
                 ctx.beginPath();
                 ctx.arc((i * 83 + actions * 2) % 850, 50 + (i % 5) * 80, 25, 0, Math.PI * 2);
                 ctx.stroke();
             }
-
             ctx.fillStyle = "#503a28"; ctx.fillRect(0, 435, 850, 45);
             for (let x = 0; x < 850; x += 70) {
                 ctx.strokeStyle = "#987044"; ctx.strokeRect(x, 435, 70, 45);
             }
             ctx.fillStyle = "#68492e";
-            ctx.fillRect(0, 0, 850, 18);
-            ctx.fillRect(0, 18, 18, 417);
+            ctx.fillRect(0, 0, 850, 18); ctx.fillRect(0, 18, 18, 417);
             ctx.fillRect(832, 18, 18, 417);
-
-            ctx.fillStyle = "#d4b47a";
-            ctx.font = "14px Arial";
-            ctx.fillText("UNDERWATER GALLEON", 25, 415);
+            ctx.fillStyle = "#d4b47a"; ctx.font = "14px Arial";
+            ctx.fillText(levels[levelIndex].name.toUpperCase(), 25, 415);
         }
 
         function drawObstacles() {
             obstacles.forEach(o => {
-                ctx.fillStyle = o.type === "crate" ? "#98613a" : "#657c87";
+                ctx.fillStyle = "#98613a";
                 ctx.fillRect(o.x, o.y, o.w, o.h);
-                ctx.strokeStyle = o.type === "crate" ? "#d6a76b" : "#c0d0d5";
-                ctx.lineWidth = 3;
+                ctx.strokeStyle = "#d6a76b"; ctx.lineWidth = 3;
                 ctx.strokeRect(o.x, o.y, o.w, o.h);
-
-                if (o.type === "crate") {
-                    ctx.beginPath();
-                    ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + o.w, o.y + o.h);
-                    ctx.moveTo(o.x + o.w, o.y); ctx.lineTo(o.x, o.y + o.h);
-                    ctx.stroke();
-                } else {
-                    for (let y = o.y + 15; y < o.y + o.h; y += 25) {
-                        ctx.beginPath(); ctx.moveTo(o.x, y); ctx.lineTo(o.x + o.w, y); ctx.stroke();
-                    }
-                }
-
-                ctx.fillStyle = "#e4d2ac";
-                ctx.font = "10px Arial";
-                ctx.fillText(o.name, o.x - 5, o.y - 7);
+                ctx.beginPath();
+                ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + o.w, o.y + o.h);
+                ctx.moveTo(o.x + o.w, o.y); ctx.lineTo(o.x, o.y + o.h);
+                ctx.stroke();
             });
         }
 
-        function drawEmitter() {
-            ctx.fillStyle = "#b7c8ce";
-            ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 17, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#35e7ff";
-            ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 8, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "white"; ctx.font = "12px Arial";
-            ctx.fillText("BEAM SOURCE", 45, 205);
-        }
-
-        function beamRay() {
+        function rayInfo() {
             const r = angle * Math.PI / 180;
-            return { x: Math.cos(2 * r), y: Math.sin(2 * r) };
-        }
-
-        function lineRectHit(x1, y1, x2, y2, o) {
-            const steps = 100;
-            for (let i = 0; i <= steps; i++) {
-                const t = i / steps;
-                const x = x1 + (x2 - x1) * t;
-                const y = y1 + (y2 - y1) * t;
-                if (x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h) return true;
-            }
-            return false;
-        }
-
-        function calculateBeam() {
-            const ray = beamRay();
+            const ray = { x: Math.cos(2 * r), y: Math.sin(2 * r) };
             const end = { x: mirror.x + ray.x * 430, y: mirror.y + ray.y * 430 };
-            let blocked = false, hitTarget = false;
-            let firstHit = 1;
+            let blocked = false, firstHit = 1;
 
             obstacles.forEach(o => {
                 for (let i = 0; i <= 100; i++) {
@@ -263,25 +304,32 @@
                 }
             });
 
-            const targetT = (target.x - mirror.x) / ray.x;
-            if (ray.x > 0 && targetT > 0) {
-                const projectedY = mirror.y + ray.y * targetT;
-                hitTarget = Math.abs(projectedY - target.y) < 25;
-                if (hitTarget) {
-                    const targetPosition = targetT / 430;
-                    if (targetPosition > firstHit) hitTarget = false;
+            let hit = false;
+            if (ray.x > 0) {
+                const t = (target.x - mirror.x) / ray.x;
+                if (t > 0) {
+                    const y = mirror.y + ray.y * t;
+                    hit = Math.abs(y - target.y) < 25 && t / 430 < firstHit;
                 }
             }
-            return { ray, end, blocked, hitTarget, firstHit };
+            return { ray, blocked, hit, firstHit };
         }
 
-        function drawBeam() {
-            const result = calculateBeam();
+        function draw() {
+            background();
+            drawObstacles();
+
+            // Emitter
+            ctx.fillStyle = "#b7c8ce";
+            ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 17, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#35e7ff";
+            ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 8, 0, Math.PI * 2); ctx.fill();
+
+            // Beam
+            const result = rayInfo();
             ctx.save();
-            ctx.lineWidth = 4;
             ctx.strokeStyle = result.blocked ? "#ff8a45" : "#42efff";
-            ctx.shadowColor = ctx.strokeStyle;
-            ctx.shadowBlur = 13;
+            ctx.lineWidth = 4; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 13;
             ctx.beginPath();
             ctx.moveTo(emitter.x, emitter.y);
             ctx.lineTo(mirror.x, mirror.y);
@@ -289,101 +337,73 @@
                 mirror.x + result.ray.x * 430 * result.firstHit,
                 mirror.y + result.ray.y * 430 * result.firstHit
             );
-            ctx.stroke();
-            ctx.restore();
-            return result;
-        }
+            ctx.stroke(); ctx.restore();
 
-        function drawMirror() {
+            // Mirror
             ctx.save();
             ctx.translate(mirror.x, mirror.y);
             ctx.rotate(angle * Math.PI / 180);
-            ctx.fillStyle = "#d5dce0";
-            ctx.fillRect(-45, -7, 90, 14);
-            ctx.fillStyle = "#55eaff";
-            ctx.fillRect(-45, -2, 90, 4);
+            ctx.fillStyle = "#d5dce0"; ctx.fillRect(-45, -7, 90, 14);
+            ctx.fillStyle = "#55eaff"; ctx.fillRect(-45, -2, 90, 4);
             ctx.restore();
-            ctx.fillStyle = "#f4d18c";
-            ctx.font = "12px Arial";
-            ctx.fillText("COLLIMATOR", 360, 290);
-        }
 
-        function drawTarget() {
-            ctx.strokeStyle = won ? "#55ff9b" : "#f4c75e";
+            // Target
+            ctx.strokeStyle = won || campaignComplete ? "#55ff9b" : "#f4c75e";
             ctx.lineWidth = 5;
             ctx.beginPath(); ctx.arc(target.x, target.y, 27, 0, Math.PI * 2); ctx.stroke();
             ctx.beginPath(); ctx.arc(target.x, target.y, 13, 0, Math.PI * 2); ctx.stroke();
-            ctx.fillStyle = "#f4c75e"; ctx.font = "12px Arial";
-            ctx.fillText("TARGET", 730, 200);
-        }
 
-        function drawCannon() {
-            ctx.save();
-            ctx.translate(cannon.x, cannon.y);
-            ctx.fillStyle = "#9a7043"; ctx.fillRect(-28, -22, 56, 44);
+            // Ballast
+            ctx.fillStyle = "#9a7043"; ctx.fillRect(cannon.x - 28, cannon.y - 22, 56, 44);
             ctx.fillStyle = "#4d6670";
-            ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cannon.x, cannon.y, 17, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#d0a75c";
-            ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
-            ctx.fillStyle = "#e9bd76"; ctx.font = "12px Arial";
-            ctx.fillText("BALLAST", cannon.x - 25, cannon.y + 37);
-        }
+            ctx.beginPath(); ctx.arc(cannon.x, cannon.y, 8, 0, Math.PI * 2); ctx.fill();
 
-        function drawGravity() {
+            // Gravity indicator
             const v = gravityVectors[gravityIndex];
             ctx.strokeStyle = "#ffbd62"; ctx.lineWidth = 5;
             ctx.beginPath(); ctx.moveTo(770, 65);
             ctx.lineTo(770 + v.x * 35, 65 + v.y * 35); ctx.stroke();
-            ctx.fillStyle = "#ffbd62";
-            ctx.beginPath(); ctx.arc(770 + v.x * 35, 65 + v.y * 35, 6, 0, Math.PI * 2); ctx.fill();
+
             ctx.fillStyle = "white"; ctx.font = "12px Arial";
+            ctx.fillText("BEAM SOURCE", 45, 205);
+            ctx.fillText("COLLIMATOR", 360, 290);
+            ctx.fillText("TARGET", 730, 200);
+            ctx.fillText("BALLAST", cannon.x - 25, cannon.y + 37);
             ctx.fillText("GRAVITY", 735, 28);
-        }
 
-        function draw() {
-            background();
-            drawGravity();
-            drawObstacles();
-            drawEmitter();
-            const result = drawBeam();
-            drawMirror();
-            drawTarget();
-            drawCannon();
-
-            if (collisionFlash > 0) {
-                ctx.fillStyle = "rgba(255,50,30,.15)";
-                ctx.fillRect(0, 0, 850, 480);
-                collisionFlash--;
+            if (won || campaignComplete) {
+                ctx.fillStyle = "rgba(0,0,0,.75)";
+                ctx.fillRect(150, 165, 550, 120);
+                ctx.fillStyle = "#62ffad"; ctx.font = "bold 29px Arial";
+                ctx.textAlign = "center";
+                ctx.fillText(campaignComplete ? "CAMPAIGN COMPLETED!" : "LEVEL COMPLETED!", 425, 215);
+                ctx.font = "17px Arial";
+                ctx.fillText(campaignComplete ? "You restored the galleon!" : "Preparing next level...", 425, 250);
+                ctx.textAlign = "left";
             }
 
-            if (won || gameOver) {
-                ctx.fillStyle = "rgba(0,0,0,.7)";
-                ctx.fillRect(180, 170, 490, 105);
-                ctx.fillStyle = won ? "#62ffad" : "#ff7777";
-                ctx.font = "bold 30px Arial";
-                ctx.fillText(won ? "TARGET ALIGNED!" : "COLLISION DETECTED!", 220, 230);
+            if (gameOver) {
+                ctx.fillStyle = "rgba(0,0,0,.75)";
+                ctx.fillRect(150, 165, 550, 120);
+                ctx.fillStyle = "#ff7777"; ctx.font = "bold 28px Arial";
+                ctx.textAlign = "center"; ctx.fillText("BALLAST COLLISION!", 425, 225);
+                ctx.textAlign = "left";
             }
-            return result;
         }
 
-        function checkBallastCollision() {
+        function collision() {
             for (const o of obstacles) {
                 if (cannon.x + 24 > o.x && cannon.x - 24 < o.x + o.w &&
-                    cannon.y + 24 > o.y && cannon.y - 24 < o.y + o.h) {
-                    return true;
-                }
+                    cannon.y + 24 > o.y && cannon.y - 24 < o.y + o.h) return true;
             }
-            const dx = cannon.x - mirror.x;
-            const dy = cannon.y - mirror.y;
-            return Math.sqrt(dx * dx + dy * dy) < 55;
+            return Math.hypot(cannon.x - mirror.x, cannon.y - mirror.y) < 55;
         }
 
         function rotate(direction) {
-            if (gameOver || won) return;
-
-            angle += direction * 15;
-            angle = ((angle % 180) + 180) % 180;
+            if (gameOver || won || campaignComplete) return;
+            angle = (angle + direction * 15 + 180) % 180;
             actions++;
 
             if (actions % 5 === 0) {
@@ -392,39 +412,54 @@
                 cannon.x = Math.max(55, Math.min(795, cannon.x + v.x * 45));
                 cannon.y = Math.max(55, Math.min(410, cannon.y + v.y * 45));
 
-                if (checkBallastCollision()) {
+                if (collision()) {
                     gameOver = true;
-                    collisionFlash = 10;
                     document.getElementById("message").textContent =
-                        "Ballast collision! Restart and try another route.";
+                        "Ballast collision! Restart this level and try again.";
                 } else {
                     document.getElementById("message").textContent =
                         "Gravity shifted to " + gravityNames[gravityIndex];
                 }
             }
 
-            const result = draw();
+            const result = rayInfo();
 
-            if (!gameOver && result.blocked) {
-                document.getElementById("message").textContent =
-                    "Beam blocked by an obstacle! Try another angle.";
-            } else if (!gameOver && result.hitTarget) {
+            if (!gameOver && result.hit) {
                 won = true;
+                updateHUD();
+                draw();
                 document.getElementById("message").textContent =
-                    "Excellent! You aligned the beam with the target!";
-            }
+                    "Level " + (levelIndex + 1) + " completed! Great work!";
 
-            hud(); draw();
+                setTimeout(() => {
+                    if (levelIndex < 4) {
+                        levelIndex++;
+                        loadLevel();
+                    } else {
+                        campaignComplete = true;
+                        updateHUD();
+                        draw();
+                        document.getElementById("message").textContent =
+                            "Congratulations! You completed all five levels!";
+                    }
+                }, 1500);
+            } else {
+                if (!gameOver && result.blocked) {
+                    document.getElementById("message").textContent =
+                        "Beam blocked! Find a clear path.";
+                }
+                updateHUD(); draw();
+            }
         }
 
-        function restart() {
-            angle = 0; actions = 0; gravityIndex = 0;
-            gameOver = false; won = false; collisionFlash = 0;
-            cannon = { x: 400, y: 390 };
-            resetObstacles();
-            document.getElementById("message").textContent =
-                "Level restarted. Find a clear beam path!";
-            hud(); draw();
+        function restartLevel() {
+            if (campaignComplete) return;
+            loadLevel();
+        }
+
+        function resetCampaign() {
+            levelIndex = 0; campaignComplete = false;
+            loadLevel();
         }
 
         document.addEventListener("keydown", e => {
@@ -432,7 +467,7 @@
             if (e.key.toLowerCase() === "d" || e.key === "ArrowRight") rotate(1);
         });
 
-        hud(); draw();
+        loadLevel();
     </script>
 </body>
 
