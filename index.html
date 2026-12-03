@@ -735,6 +735,12 @@
             }
             ctx.restore();
         }
+        for (const x of [95, 285, 565, 755]) {
+            ctx.fillStyle = "#563c28"; ctx.beginPath(); ctx.arc(x, 65, 23, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#d2a66e"; ctx.lineWidth = 5; ctx.stroke();
+            ctx.fillStyle = "#0e8498"; ctx.beginPath(); ctx.arc(x, 65, 16, 0, Math.PI * 2); ctx.fill();
+        }
+        }
 
         $("leftButton").addEventListener("pointerdown", e => { e.preventDefault(); rotate(-1) });
         $("rightButton").addEventListener("pointerdown", e => { e.preventDefault(); rotate(1) });
