@@ -683,15 +683,11 @@
                 ctx.beginPath(); ctx.arc(x, y, 2 + i % 3, 0, Math.PI * 2); ctx.stroke();
             }
         }
-        function drawObstacles() {
-            obstacles.forEach(o => {
-                const g = ctx.createLinearGradient(o.x, o.y, o.x + o.w, o.y + o.h);
-                g.addColorStop(0, "#b27a43"); g.addColorStop(1, "#54351f");
-                ctx.fillStyle = g; ctx.fillRect(o.x, o.y, o.w, o.h);
-                ctx.strokeStyle = "#e2b879"; ctx.lineWidth = 3; ctx.strokeRect(o.x, o.y, o.w, o.h);
-                ctx.strokeStyle = "rgba(35,20,12,.6)"; ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + o.w, o.y + o.h);
-                ctx.moveTo(o.x + o.w, o.y); ctx.lineTo(o.x, o.y + o.h); ctx.stroke();
+        tyle = g; ctx.fillRect(o.x, o.y, o.w, o.h);
+        ctx.strokeStyle = "#e2b879"; ctx.lineWidth = 3; ctx.strokeRect(o.x, o.y, o.w, o.h);
+        ctx.strokeStyle = "rgba(35,20,12,.6)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + o.w, o.y + o.h);
+        ctx.moveTo(o.x + o.w, o.y); ctx.lineTo(o.x, o.y + o.h); ctx.stroke();
             });
         }
         function drawMachine() {
