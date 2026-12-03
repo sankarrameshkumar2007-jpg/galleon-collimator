@@ -778,4 +778,17 @@
     </script>
 </body>
 
-</html>
+</html>(Math.abs(dy) > 20) rotate(dy < 0 ? 1 : -1); swipeStart=null; }); canvas.addEventListener("pointercancel", ()=>
+    swipeStart = null);
+    document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && running) { paused ? resumeGame() : pauseGame() }
+    if (e.key.toLowerCase() === "a" || e.key === "ArrowLeft") rotate(-1);
+    if (e.key.toLowerCase() === "d" || e.key === "ArrowRight") rotate(1);
+    });
+    let animationTime = 0;
+    function animationLoop() {
+    animationTime++;
+    if (running && !paused && !failed && !campaignComplete) draw();
+    requestAnimationFrame(animationLoop);
+    }
+    updateHUD(); draw(); animationLoop()
