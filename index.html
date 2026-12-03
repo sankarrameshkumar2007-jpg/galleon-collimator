@@ -669,26 +669,21 @@
                 ctx.fillStyle = "#a77a47"; ctx.fillRect(x, 435, 68, 43);
                 ctx.strokeStyle = "#56391f"; ctx.strokeRect(x, 435, 68, 43);
             }
-            for (const x of [95, 285, 565, 755]) {
-                ctx.fillStyle = "#563c28"; ctx.beginPath(); ctx.arc(x, 65, 23, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = "#d2a66e"; ctx.lineWidth = 5; ctx.stroke();
-                ctx.fillStyle = "#0e8498"; ctx.beginPath(); ctx.arc(x, 65, 16, 0, Math.PI * 2); ctx.fill();
+
+            function drawParticles() {
+                for (let i = 0; i < 40; i++) {
+                    const x = (i * 97 + Math.sin(animationTime / 30 + i) * 12) % 850;
+                    const y = (i * 71 - animationTime * (.3 + i % 3 * .12) + 1000) % 480;
+                    ctx.strokeStyle = "rgba(160,235,245,.3)";
+                    ctx.beginPath(); ctx.arc(x, y, 2 + i % 3, 0, Math.PI * 2); ctx.stroke();
+                }
             }
-        }
-        function drawParticles() {
-            for (let i = 0; i < 40; i++) {
-                const x = (i * 97 + Math.sin(animationTime / 30 + i) * 12) % 850;
-                const y = (i * 71 - animationTime * (.3 + i % 3 * .12) + 1000) % 480;
-                ctx.strokeStyle = "rgba(160,235,245,.3)";
-                ctx.beginPath(); ctx.arc(x, y, 2 + i % 3, 0, Math.PI * 2); ctx.stroke();
-            }
-        }
-        tyle = g; ctx.fillRect(o.x, o.y, o.w, o.h);
-        ctx.strokeStyle = "#e2b879"; ctx.lineWidth = 3; ctx.strokeRect(o.x, o.y, o.w, o.h);
-        ctx.strokeStyle = "rgba(35,20,12,.6)"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + o.w, o.y + o.h);
-        ctx.moveTo(o.x + o.w, o.y); ctx.lineTo(o.x, o.y + o.h); ctx.stroke();
-            });
+            tyle = g; ctx.fillRect(o.x, o.y, o.w, o.h);
+            ctx.strokeStyle = "#e2b879"; ctx.lineWidth = 3; ctx.strokeRect(o.x, o.y, o.w, o.h);
+            ctx.strokeStyle = "rgba(35,20,12,.6)"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + o.w, o.y + o.h);
+            ctx.moveTo(o.x + o.w, o.y); ctx.lineTo(o.x, o.y + o.h); ctx.stroke();
+        });
         }
         function drawMachine() {
             const glow = ctx.createRadialGradient(emitter.x, emitter.y, 2, emitter.x, emitter.y, 32);
