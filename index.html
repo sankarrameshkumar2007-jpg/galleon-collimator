@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Galleon Collimator</title>
+    <title>Galleon Collimator | Final Edition</title>
     <style>
         * {
             box-sizing: border-box
@@ -14,7 +14,7 @@
             margin: 0;
             background: #041722;
             color: #eafafa;
-            font-family: Arial, sans-serif;
+            font-family: Arial;
             text-align: center
         }
 
@@ -32,7 +32,7 @@
         }
 
         header p {
-            margin: 6px 0 0;
+            margin: 6px;
             color: #a9cbd0;
             font-size: 12px
         }
@@ -50,7 +50,7 @@
             border: 1px solid #537986;
             border-radius: 8px;
             padding: 8px 12px;
-            min-width: 80px
+            min-width: 78px
         }
 
         .panel small {
@@ -96,7 +96,8 @@
             margin: 5px auto;
             border: 3px solid #a77b48;
             border-radius: 8px;
-            touch-action: none
+            touch-action: none;
+            box-shadow: 0 0 25px #087b91
         }
 
         .controls {
@@ -149,13 +150,14 @@
         }
 
         .card {
-            width: min(100%, 570px);
+            width: min(100%, 600px);
             max-height: 92vh;
             overflow: auto;
             padding: 24px 16px;
             background: #123846;
             border: 2px solid #c99a58;
-            border-radius: 17px
+            border-radius: 17px;
+            box-shadow: 0 0 35px #000
         }
 
         .card h2 {
@@ -217,6 +219,25 @@
             margin: 5px 0
         }
 
+        .levelChoice {
+            width: 100%;
+            text-align: left;
+            padding: 14px;
+            margin: 5px 0;
+            background: #1b4b59;
+            color: white;
+            border: 1px solid #527884
+        }
+
+        .levelChoice strong {
+            color: #ffda9a
+        }
+
+        .levelChoice:disabled {
+            opacity: .5;
+            cursor: not-allowed
+        }
+
         #toast {
             position: fixed;
             top: 12px;
@@ -234,9 +255,15 @@
             transform: translate(-50%, 0)
         }
 
+        footer {
+            padding: 15px;
+            color: #6e9ba5;
+            font-size: 11px
+        }
+
         @media(max-width:600px) {
             .panel {
-                min-width: 65px;
+                min-width: 64px;
                 padding: 7px
             }
 
@@ -268,7 +295,7 @@
 <body>
     <header>
         <h1>⚓ GALLEON COLLIMATOR</h1>
-        <p>THE SUNKEN SHIP PUZZLE ADVENTURE</p>
+        <p>THE SUNKEN SHIP PUZZLE ADVENTURE · FINAL EDITION</p>
     </header>
 
     <div class="hud">
@@ -292,13 +319,13 @@
     <div id="message">Welcome aboard, captain!</div>
     <div class="controls">
         <button onclick="pauseGame()">⏸ Pause</button>
-        <button onclick="restartLevel()">Restart Level</button>
+        <button onclick="restartLevel()">Restart</button>
+        <button onclick="showLevelSelect()">🗺 Levels</button>
         <button onclick="showStats()">📊 Statistics</button>
         <button onclick="showAchievements()">🏆 Achievements</button>
     </div>
     <div class="controls">
         <button onclick="toggleSound()" id="soundButton">🔊 Sound ON</button>
-        <button onclick="toggleMusic()" id="musicButton">🎵 Music OFF</button>
         <button onclick="toggleFullscreen()">⛶ Fullscreen</button>
         <button onclick="showMenu()">Main Menu</button>
     </div>
@@ -307,26 +334,38 @@
 
     <div class="screen" id="mainMenu">
         <div class="card">
-            <div style="font-size:48px">⚓</div>
+            <div style="font-size:55px">⚓</div>
             <h2>GALLEON COLLIMATOR</h2>
-            <p>Rotate the mirror, redirect the energy beam and restore the ancient ship.</p>
-            <button onclick="startGame()">▶ PLAY GAME</button><br>
+            <p>Deep beneath the ocean, an ancient galleon has lost its power. Restore its energy system by solving five
+                challenging puzzles.</p>
+            <button onclick="startGame()">▶ CONTINUE GAME</button><br>
+            <button onclick="showLevelSelect()">🗺 LEVEL SELECT</button><br>
             <button onclick="showInstructions()">HOW TO PLAY</button><br>
             <button onclick="showStats()">PLAYER STATISTICS</button><br>
             <button onclick="showAchievements()">🏆 ACHIEVEMENTS</button>
+            <p>5 Levels · 15 Stars · 6 Achievements</p>
         </div>
     </div>
 
     <div class="screen hidden" id="instructionsScreen">
         <div class="card">
             <h2>HOW TO PLAY</h2>
-            <p>⚡ Direct the energy beam into the glowing target.</p>
-            <p>↶ Use the left and right controls to rotate the mirror.</p>
+            <p>⚡ Redirect the beam from the energy source into the glowing target.</p>
+            <p>↶ Rotate the mirror in small 2.5° steps.</p>
             <p>⌨️ Desktop: A / D or arrow keys.</p>
-            <p>📱 Mobile: Tap the controls or swipe the game area.</p>
-            <p>🌊 Gravity changes every five actions. Avoid the obstacles and ballast collisions.</p>
-            <p>⭐ Finish with fewer actions to earn more stars.</p>
-            <button onclick="startGame()">START GAME</button>
+            <p>📱 Mobile: Tap the rotation controls or swipe.</p>
+            <p>🌊 Gravity changes every five actions. Avoid the obstacles.</p>
+            <p>⭐ Complete levels using fewer actions to earn more stars.</p>
+            <button onclick="startGame()">PLAY</button>
+            <button onclick="showMenu()">BACK</button>
+        </div>
+    </div>
+
+    <div class="screen hidden" id="levelSelectScreen">
+        <div class="card">
+            <h2>🗺 SELECT A LEVEL</h2>
+            <p>Complete levels to unlock the next challenge.</p>
+            <div id="levelList"></div>
             <button onclick="showMenu()">BACK</button>
         </div>
     </div>
@@ -365,9 +404,9 @@
 
     <div class="screen hidden" id="victoryScreen">
         <div class="card">
-            <div style="font-size:45px">🏆</div>
+            <div style="font-size:50px">🏆</div>
             <h2>GALLEON RESTORED!</h2>
-            <p>You completed all five levels.</p>
+            <p>You have restored the ancient ship and completed the campaign.</p>
             <h2 id="finalStars">0 / 15 ⭐</h2>
             <button onclick="resetCampaign();startGame()">PLAY AGAIN</button>
             <button onclick="showAchievements()">VIEW ACHIEVEMENTS</button>
@@ -375,18 +414,19 @@
         </div>
     </div>
 
+    <footer>GALLEON COLLIMATOR · FINAL EDITION · BUILT WITH HTML, CSS & JAVASCRIPT</footer>
+
     <script>
-        const canvas = document.getElementById("game");
-        const ctx = canvas.getContext("2d");
+        const $ = id => document.getElementById(id);
+        const canvas = $("game"), ctx = canvas.getContext("2d");
 
         const levels = [
-            { name: "The Broken Deck", targetY: 240, par: 4, obstacles: [{ x: 220, y: 75, w: 65, h: 75 }, { x: 570, y: 350, w: 80, h: 55 }] },
-            { name: "The Cargo Chamber", targetY: 140, par: 6, obstacles: [{ x: 220, y: 300, w: 75, h: 90 }, { x: 500, y: 330, w: 90, h: 80 }, { x: 600, y: 55, w: 55, h: 75 }] },
-            { name: "The Sunken Passage", targetY: 350, par: 6, obstacles: [{ x: 180, y: 65, w: 75, h: 90 }, { x: 400, y: 65, w: 65, h: 90 }, { x: 600, y: 70, w: 75, h: 75 }] },
-            { name: "The Cannon Hall", targetY: 170, par: 8, obstacles: [{ x: 180, y: 320, w: 90, h: 75 }, { x: 350, y: 65, w: 70, h: 85 }, { x: 570, y: 320, w: 90, h: 75 }] },
-            { name: "The Captain's Vault", targetY: 320, par: 9, obstacles: [{ x: 170, y: 65, w: 75, h: 100 }, { x: 330, y: 350, w: 80, h: 65 }, { x: 500, y: 65, w: 75, h: 100 }, { x: 680, y: 350, w: 65, h: 65 }] }
+            { name: "The Broken Deck", targetY: 240, par: 4, description: "Learn to align the energy beam.", obstacles: [{ x: 220, y: 75, w: 65, h: 75 }, { x: 570, y: 350, w: 80, h: 55 }] },
+            { name: "The Cargo Chamber", targetY: 140, par: 6, description: "Navigate around the cargo boxes.", obstacles: [{ x: 220, y: 300, w: 75, h: 90 }, { x: 500, y: 330, w: 90, h: 80 }, { x: 600, y: 55, w: 55, h: 75 }] },
+            { name: "The Sunken Passage", targetY: 350, par: 6, description: "Find a clear path through the passage.", obstacles: [{ x: 180, y: 65, w: 75, h: 90 }, { x: 400, y: 65, w: 65, h: 90 }, { x: 600, y: 70, w: 75, h: 75 }] },
+            { name: "The Cannon Hall", targetY: 170, par: 8, description: "Master the gravity mechanism.", obstacles: [{ x: 180, y: 320, w: 90, h: 75 }, { x: 350, y: 65, w: 70, h: 85 }, { x: 570, y: 320, w: 90, h: 75 }] },
+            { name: "The Captain's Vault", targetY: 320, par: 9, description: "Complete the final precision challenge.", obstacles: [{ x: 170, y: 65, w: 75, h: 100 }, { x: 330, y: 350, w: 80, h: 65 }, { x: 500, y: 65, w: 75, h: 100 }, { x: 680, y: 350, w: 65, h: 65 }] }
         ];
-
         const achievementList = [
             { id: "first", icon: "🚀", name: "First Voyage", desc: "Complete your first level." },
             { id: "three", icon: "⭐", name: "Star Collector", desc: "Earn three stars in a level." },
@@ -395,33 +435,28 @@
             { id: "veteran", icon: "🏆", name: "Veteran Captain", desc: "Complete two campaigns." },
             { id: "quick", icon: "⚡", name: "Quick Thinker", desc: "Complete a level in three actions or fewer." }
         ];
-
-        const $ = id => document.getElementById(id);
-        const emitter = { x: 105, y: 240 };
-        const mirror = { x: 400, y: 250 };
-        const target = { x: 760, y: 240 };
+        const emitter = { x: 105, y: 240 }, mirror = { x: 400, y: 250 }, target = { x: 760, y: 240 };
         const gravityVectors = [{ x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }, { x: 1, y: 0 }];
         const gravityNames = ["DOWN ↓", "LEFT ←", "UP ↑", "RIGHT →"];
 
-        let levelIndex = 0, angle = 0, actions = 0, gravityIndex = 0;
-        let obstacles = [], cannon = { x: 400, y: 410 };
-        let totalStars = 0, levelStars = 0;
-        let running = false, paused = false, won = false, failed = false, campaignComplete = false;
-        let animationTime = 0, shake = 0, swipeStart = null;
-        let soundEnabled = true, musicEnabled = false, audioContext = null, musicTimer = null, musicStep = 0;
-
         function defaultProfile() {
-            return { completedLevels: 0, totalStars: 0, totalActions: 0, campaignsWon: 0, bestStars: 0, achievements: [], completedIds: [] };
+            return { completedLevels: 0, totalStars: 0, totalActions: 0, campaignsWon: 0, bestStars: 0, achievements: [], completedIds: [], unlockedLevel: 0 };
         }
         function loadProfile() {
             try { return { ...defaultProfile(), ...JSON.parse(localStorage.getItem("galleonProfile") || "{}") } }
             catch (e) { return defaultProfile() }
         }
         let profile = loadProfile();
+        let levelIndex = 0, angle = 0, actions = 0, gravityIndex = 0;
+        let obstacles = [], cannon = { x: 400, y: 410 };
+        let totalStars = 0, levelStars = 0;
+        let running = false, paused = false, won = false, failed = false, campaignComplete = false;
+        let animationTime = 0, shake = 0, swipeStart = null;
+        let soundEnabled = true, audioContext = null;
+
         function saveProfile() {
             try { localStorage.setItem("galleonProfile", JSON.stringify(profile)) } catch (e) { }
         }
-
         function toast(text) {
             $("toast").textContent = "🏆 " + text;
             $("toast").classList.add("show");
@@ -429,8 +464,7 @@
         }
         function unlock(id) {
             if (profile.achievements.includes(id)) return;
-            profile.achievements.push(id);
-            saveProfile();
+            profile.achievements.push(id); saveProfile();
             const a = achievementList.find(x => x.id === id);
             if (a) toast(a.name + " unlocked!");
         }
@@ -448,8 +482,7 @@
             $("statsScreen").classList.remove("hidden");
         }
         function showAchievements() {
-            hideScreens();
-            const grid = $("achievementGrid"); grid.innerHTML = "";
+            hideScreens(); const grid = $("achievementGrid"); grid.innerHTML = "";
             achievementList.forEach(a => {
                 const unlocked = profile.achievements.includes(a.id);
                 const item = document.createElement("div");
@@ -459,9 +492,24 @@
             });
             $("achievementsScreen").classList.remove("hidden");
         }
+        function showLevelSelect() {
+            hideScreens(); const list = $("levelList"); list.innerHTML = "";
+            levels.forEach((L, i) => {
+                const unlocked = i <= profile.unlockedLevel;
+                const btn = document.createElement("button");
+                btn.className = "levelChoice"; btn.disabled = !unlocked;
+                const done = profile.completedIds.includes(i);
+                btn.innerHTML = "<strong>LEVEL " + (i + 1) + ": " + L.name + "</strong><br>" + L.description + "<br>" + (done ? "✓ Completed" : "⭐ Not completed") + (unlocked ? "" : " · 🔒 Locked");
+                btn.onclick = () => { levelIndex = i; totalStars = 0; startSelectedLevel() };
+                list.appendChild(btn);
+            });
+            $("levelSelectScreen").classList.remove("hidden");
+        }
+        function startSelectedLevel() { hideScreens(); running = true; paused = false; loadLevel() }
         function startGame() {
             hideScreens(); running = true; paused = false;
             if (campaignComplete) resetCampaign();
+            levelIndex = Math.min(levelIndex, profile.unlockedLevel);
             loadLevel();
         }
         function pauseGame() {
@@ -485,38 +533,27 @@
             osc.type = type; osc.frequency.value = freq;
             gain.gain.setValueAtTime(volume, ac.currentTime);
             gain.gain.exponentialRampToValueAtTime(.001, ac.currentTime + duration);
-            osc.connect(gain); gain.connect(ac.destination);
-            osc.start(); osc.stop(ac.currentTime + duration);
+            osc.connect(gain); gain.connect(ac.destination); osc.start(); osc.stop(ac.currentTime + duration);
         }
         function toggleSound() {
             soundEnabled = !soundEnabled;
             $("soundButton").textContent = soundEnabled ? "🔊 Sound ON" : "🔇 Sound OFF";
             if (soundEnabled) tone(440);
         }
-        function toggleMusic() {
-            musicEnabled = !musicEnabled;
-            $("musicButton").textContent = musicEnabled ? "🎵 Music ON" : "🎵 Music OFF";
-            if (musicEnabled) {
-                audio(); stopMusic();
-                const notes = [110, 146.8, 164.8, 146.8, 123.5, 146.8];
-                musicTimer = setInterval(() => tone(notes[musicStep++ % notes.length], .65, "sine", .018), 850);
-            } else stopMusic();
-        }
-        function stopMusic() { if (musicTimer) clearInterval(musicTimer); musicTimer = null }
         function toggleFullscreen() {
             if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => { });
             else document.exitFullscreen?.();
         }
 
+        function resetCampaign() { levelIndex = 0; totalStars = 0; campaignComplete = false; levelStars = 0 }
         function loadLevel() {
             const L = levels[levelIndex];
             angle = 0; actions = 0; gravityIndex = 0;
             won = false; failed = false; levelStars = 0; shake = 0;
             obstacles = L.obstacles.map(o => ({ ...o }));
-            cannon = { x: 400, y: 410 };
-            target.y = L.targetY;
-            $("objective").textContent = "LEVEL " + (levelIndex + 1) + ": " + L.name;
-            $("message").textContent = "Adjust the mirror carefully and guide the beam to the target.";
+            cannon = { x: 400, y: 410 }; target.y = L.targetY;
+            $("objective").textContent = "LEVEL " + (levelIndex + 1) + ": " + L.name + " — " + L.description;
+            $("message").textContent = "Adjust the mirror to direct the energy beam.";
             updateHUD(); draw();
         }
         function updateHUD() {
@@ -528,58 +565,40 @@
             $("progressFill").style.width = ((levelIndex + (campaignComplete ? 1 : 0)) / 5 * 100) + "%";
         }
 
-        function rectHit(x1, y1, x2, y2, r) {
-            const dx = x2 - x1, dy = y2 - y1;
+        function segmentRect(x1, y1, x2, y2, r) {
             let tmin = 0, tmax = 1;
-            const checks = [[x1, r.x, dx, r.w], [y1, r.y, dy, r.h]];
-            for (const [start, min, delta, size] of checks) {
-                if (Math.abs(delta) < .00001) { if (start < min || start > min + size) return false }
+            for (const [start, min, delta, size] of [[x1, r.x, x2 - x1, r.w], [y1, r.y, y2 - y1, r.h]]) {
+                if (Math.abs(delta) < 1e-8) { if (start < min || start > min + size) return null }
                 else {
                     let a = (min - start) / delta, b = (min + size - start) / delta;
                     if (a > b) [a, b] = [b, a];
                     tmin = Math.max(tmin, a); tmax = Math.min(tmax, b);
-                    if (tmin > tmax) return false;
+                    if (tmin > tmax) return null;
                 }
             }
-            return true;
+            return tmin;
         }
         function beamData() {
             const rad = angle * Math.PI / 180;
             const dx = Math.cos(2 * rad), dy = Math.sin(2 * rad);
             const endX = mirror.x + dx * 500, endY = mirror.y + dy * 500;
             let nearest = 1, blocked = false;
-            for (const o of obstacles) {
-                if (rectHit(mirror.x, mirror.y, endX, endY, o)) {
-                    // Sample only to estimate the first contact point.
-                    for (let i = 0; i <= 500; i++) {
-                        const t = i / 500;
-                        const x = mirror.x + (endX - mirror.x) * t;
-                        const y = mirror.y + (endY - mirror.y) * t;
-                        if (x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h) {
-                            nearest = Math.min(nearest, t); blocked = true; break;
-                        }
-                    }
-                }
-            }
+            obstacles.forEach(o => {
+                const t = segmentRect(mirror.x, mirror.y, endX, endY, o);
+                if (t !== null && t < nearest) { nearest = t; blocked = true }
+            });
             const targetT = (target.x - mirror.x) / dx;
             const targetYAtBeam = mirror.y + dy * targetT;
             const reaches = dx > 0 && targetT > 0 && Math.abs(targetYAtBeam - target.y) < 19 && targetT / 500 < nearest;
             return { dx, dy, endX: mirror.x + dx * 500 * nearest, endY: mirror.y + dy * 500 * nearest, blocked, reaches };
         }
         function ballastCollision() {
-            for (const o of obstacles) {
-                if (cannon.x + 22 > o.x && cannon.x - 22 < o.x + o.w && cannon.y + 22 > o.y && cannon.y - 22 < o.y + o.h) return true;
-            }
-            return Math.hypot(cannon.x - mirror.x, cannon.y - mirror.y) < 48;
+            return obstacles.some(o => cannon.x + 22 > o.x && cannon.x - 22 < o.x + o.w && cannon.y + 22 > o.y && cannon.y - 22 < o.y + o.h) || Math.hypot(cannon.x - mirror.x, cannon.y - mirror.y) < 48;
         }
-
         function rotate(direction) {
             if (!running || paused || won || failed || campaignComplete) return;
-            // Fine adjustment: each press turns the mirror by 2.5 degrees.
-            angle = (angle + direction * 2.5 + 180) % 180;
-            actions++;
+            angle = (angle + direction * 2.5 + 180) % 180; actions++;
             tone(260, .07, "triangle", .035);
-
             if (actions % 5 === 0) {
                 gravityIndex = (gravityIndex + 1) % 4;
                 const v = gravityVectors[gravityIndex];
@@ -588,32 +607,29 @@
                 tone(145, .2, "sawtooth", .045);
                 if (ballastCollision()) {
                     failed = true; shake = 13;
-                    $("message").textContent = "Ballast collision! Restart this level.";
+                    $("message").textContent = "Ballast collision! Restart the level.";
                     tone(90, .4, "sawtooth", .07);
                 }
             }
-            if (!failed && beamData().reaches) { completeLevel(); return }
-            if (!failed) {
-                const result = beamData();
-                $("message").textContent = result.blocked ? "The beam is blocked by an obstacle." : "Keep adjusting the mirror. Try small movements.";
-            }
+            const result = beamData();
+            if (!failed && result.reaches) { completeLevel(); return }
+            if (!failed) $("message").textContent = result.blocked ? "The beam is blocked. Try another angle." : "Keep adjusting the mirror.";
             updateHUD(); draw();
         }
         function restartLevel() { if (running && !campaignComplete) loadLevel() }
-        function resetCampaign() { levelIndex = 0; totalStars = 0; campaignComplete = false; levelStars = 0 }
 
         function completeLevel() {
             won = true;
             const par = levels[levelIndex].par;
             levelStars = actions <= par ? 3 : actions <= par + 3 ? 2 : 1;
             totalStars += levelStars;
-            const id = levelIndex;
-            if (!profile.completedIds.includes(id)) {
-                profile.completedIds.push(id); profile.completedLevels++;
+            if (!profile.completedIds.includes(levelIndex)) {
+                profile.completedIds.push(levelIndex); profile.completedLevels++;
             }
             profile.totalStars += levelStars;
             profile.totalActions += actions;
             profile.bestStars = Math.max(profile.bestStars, totalStars);
+            profile.unlockedLevel = Math.max(profile.unlockedLevel, Math.min(4, levelIndex + 1));
             unlock("first");
             if (levelStars === 3) unlock("three");
             if (actions <= 3) unlock("quick");
@@ -628,8 +644,8 @@
                 } else {
                     campaignComplete = true;
                     profile.campaignsWon++;
-                    if (profile.campaignsWon >= 2) unlock("veteran");
                     unlock("explorer");
+                    if (profile.campaignsWon >= 2) unlock("veteran");
                     if (totalStars === 15) unlock("perfect");
                     saveProfile();
                     $("finalStars").textContent = totalStars + " / 15 ⭐";
@@ -645,7 +661,7 @@
             ctx.fillStyle = g; ctx.fillRect(0, 0, 850, 480);
             for (let i = 0; i < 7; i++) {
                 const x = (i * 155 + animationTime * .2) % 1050 - 100;
-                ctx.fillStyle = "rgba(170,240,245,.045)";
+                ctx.fillStyle = "rgba(170,240,245,.05)";
                 ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 65, 0); ctx.lineTo(x + 220, 440); ctx.lineTo(x + 120, 440); ctx.closePath(); ctx.fill();
             }
             ctx.fillStyle = "#49301e"; ctx.fillRect(0, 0, 850, 17); ctx.fillRect(0, 17, 18, 418); ctx.fillRect(832, 17, 18, 418);
@@ -684,33 +700,26 @@
             ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 32, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#a8bec3"; ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 17, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#49efff"; ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 8, 0, Math.PI * 2); ctx.fill();
-
             ctx.save(); ctx.translate(mirror.x, mirror.y); ctx.rotate(angle * Math.PI / 180);
             ctx.shadowColor = "#4af4ff"; ctx.shadowBlur = 18;
             ctx.fillStyle = "#e2fafa"; ctx.fillRect(-47, -8, 94, 16);
-            ctx.fillStyle = "#45eaff"; ctx.fillRect(-43, -2, 86, 4);
-            ctx.restore();
-
+            ctx.fillStyle = "#45eaff"; ctx.fillRect(-43, -2, 86, 4); ctx.restore();
             const pulse = 27 + Math.sin(animationTime / 8) * 4;
             ctx.save(); ctx.shadowColor = "#f9d26b"; ctx.shadowBlur = 20;
             ctx.strokeStyle = won ? "#58ffab" : "#f7d36c"; ctx.lineWidth = 5;
             ctx.beginPath(); ctx.arc(target.x, target.y, pulse, 0, Math.PI * 2); ctx.stroke();
-            ctx.beginPath(); ctx.arc(target.x, target.y, 12, 0, Math.PI * 2); ctx.stroke();
-            ctx.restore();
-
+            ctx.beginPath(); ctx.arc(target.x, target.y, 12, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
             ctx.fillStyle = "#7b4d2c"; ctx.fillRect(cannon.x - 25, cannon.y - 20, 50, 40);
             ctx.strokeStyle = "#d7a76c"; ctx.lineWidth = 3; ctx.strokeRect(cannon.x - 25, cannon.y - 20, 50, 40);
             ctx.fillStyle = "#485f68"; ctx.beginPath(); ctx.arc(cannon.x, cannon.y, 15, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#9bb9bf"; ctx.beginPath(); ctx.arc(cannon.x, cannon.y, 7, 0, Math.PI * 2); ctx.fill();
         }
         function drawBeam() {
-            const b = beamData();
-            ctx.save(); ctx.lineCap = "round";
+            const b = beamData(); ctx.save(); ctx.lineCap = "round";
             ctx.strokeStyle = "rgba(54,234,255,.2)"; ctx.lineWidth = 16; ctx.shadowBlur = 25; ctx.shadowColor = "#00eaff";
             ctx.beginPath(); ctx.moveTo(emitter.x, emitter.y); ctx.lineTo(mirror.x, mirror.y); ctx.lineTo(b.endX, b.endY); ctx.stroke();
             ctx.strokeStyle = b.blocked ? "#ff9a4b" : "#a1ffff"; ctx.lineWidth = 3; ctx.shadowBlur = 12;
-            ctx.beginPath(); ctx.moveTo(emitter.x, emitter.y); ctx.lineTo(mirror.x, mirror.y); ctx.lineTo(b.endX, b.endY); ctx.stroke();
-            ctx.restore();
+            ctx.beginPath(); ctx.moveTo(emitter.x, emitter.y); ctx.lineTo(mirror.x, mirror.y); ctx.lineTo(b.endX, b.endY); ctx.stroke(); ctx.restore();
         }
         function draw() {
             ctx.save();
@@ -729,8 +738,8 @@
                 ctx.textAlign = "center"; ctx.font = "bold 27px Arial";
                 ctx.fillStyle = failed ? "#ff8888" : "#66ffad";
                 ctx.fillText(failed ? "BALLAST COLLISION!" : campaignComplete ? "CAMPAIGN COMPLETED!" : "LEVEL COMPLETED!", 425, 215);
-                ctx.font = "19px Arial";
-                ctx.fillStyle = "#fff"; ctx.fillText(failed ? "Restart to try again." : "Stars earned: " + levelStars, 425, 250);
+                ctx.font = "19px Arial"; ctx.fillStyle = "#fff";
+                ctx.fillText(failed ? "Restart to try again." : "Stars earned: " + levelStars, 425, 250);
                 ctx.textAlign = "left";
             }
             ctx.restore();
@@ -756,7 +765,7 @@
             if (e.key.toLowerCase() === "a" || e.key === "ArrowLeft") rotate(-1);
             if (e.key.toLowerCase() === "d" || e.key === "ArrowRight") rotate(1);
         });
-
+        let animationTime = 0;
         function animationLoop() {
             animationTime++;
             if (running && !paused && !failed && !campaignComplete) draw();
