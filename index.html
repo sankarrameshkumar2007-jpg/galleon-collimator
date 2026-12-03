@@ -3,8 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <title>G0605 | Galleon Collimator</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>G0605 - Galleon Collimator</title>
     <style>
         * {
             box-sizing: border-box
@@ -13,10 +13,9 @@
         body {
             margin: 0;
             background: #03111e;
-            color: #e4faff;
-            font-family: Arial, sans-serif;
-            min-height: 100vh;
-            padding: 20px;
+            color: #e5faff;
+            font-family: Arial;
+            padding: 18px
         }
 
         .app {
@@ -25,58 +24,51 @@
         }
 
         header {
-            text-align: center;
-            margin-bottom: 20px
+            text-align: center
         }
 
         h1 {
             color: #55eaff;
-            letter-spacing: 4px;
-            margin: 8px
-        }
-
-        header p {
-            color: #87adbd
+            letter-spacing: 4px
         }
 
         .hud {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            margin-bottom: 15px;
+            gap: 10px;
+            margin: 18px 0
         }
 
-        .panel {
+        .panel,
+        .instructions {
             background: #102b3b;
-            border: 1px solid #23566a;
-            border-radius: 10px;
             padding: 14px;
-            text-align: center;
+            border: 1px solid #23566a;
+            border-radius: 9px;
+            text-align: center
         }
 
         .panel small {
-            color: #83adbd;
             display: block;
+            color: #91b6c4;
             margin-bottom: 7px
         }
 
         .panel strong {
-            font-size: 19px;
-            color: #58eaff
+            color: #58eaff;
+            font-size: 19px
         }
 
         .gamebox {
-            background: linear-gradient(#08283a, #061827);
-            border: 2px solid #23627a;
-            border-radius: 15px;
-            padding: 10px;
-            box-shadow: 0 0 35px #00d9ff20;
+            background: #071b29;
+            border: 2px solid #28657a;
+            border-radius: 12px;
+            padding: 8px
         }
 
         canvas {
             width: 100%;
-            display: block;
-            border-radius: 8px
+            display: block
         }
 
         .controls {
@@ -84,52 +76,43 @@
             justify-content: center;
             flex-wrap: wrap;
             gap: 10px;
-            margin: 18px 0;
+            margin: 18px
         }
 
         button {
-            padding: 12px 20px;
-            border: 1px solid #36d5ef;
-            background: #0d5269;
+            background: #075b76;
             color: white;
-            border-radius: 8px;
+            border: 1px solid #39d8f0;
+            padding: 12px 20px;
+            border-radius: 7px;
             cursor: pointer;
-            font-weight: bold;
+            font-weight: bold
         }
 
         button:hover {
-            background: #087e9d
+            background: #098eac
         }
 
         #message {
             text-align: center;
-            color: #77eaff;
-            min-height: 25px;
-            margin: 12px;
+            color: #70eaff;
+            min-height: 25px
         }
 
         .instructions {
-            background: #102b3b;
-            padding: 15px;
-            border-radius: 10px;
-            border: 1px solid #23566a;
-            line-height: 1.7;
+            text-align: left;
+            line-height: 1.8
         }
 
         footer {
             text-align: center;
-            color: #668a9c;
-            margin-top: 18px;
-            font-size: 12px
+            color: #668c9c;
+            margin-top: 20px
         }
 
         @media(max-width:600px) {
             .hud {
                 grid-template-columns: repeat(2, 1fr)
-            }
-
-            body {
-                padding: 8px
             }
         }
     </style>
@@ -137,266 +120,227 @@
 
 <body>
     <div class="app">
-
         <header>
             <h1>⚓ GALLEON COLLIMATOR</h1>
-            <p>THE LOST DEPTHS • RIGGING-BALLAST STRATEGY</p>
+            <p>PARTICLE BEAM CONTROL SYSTEM</p>
         </header>
 
         <div class="hud">
-            <div class="panel"><small>LEVEL</small><strong id="level">1 / 5</strong></div>
+            <div class="panel"><small>LEVEL</small><strong>1 / 5</strong></div>
             <div class="panel"><small>ACTIONS</small><strong id="moves">0</strong></div>
-            <div class="panel"><small>GRAVITY</small><strong id="gravity">DOWN</strong></div>
-            <div class="panel"><small>MISSION</small><strong id="status">READY</strong></div>
+            <div class="panel"><small>COLLIMATOR</small><strong id="angle">0°</strong></div>
+            <div class="panel"><small>STATUS</small><strong id="status">READY</strong></div>
         </div>
 
         <div class="gamebox">
-            <canvas id="gameCanvas" width="1000" height="520"></canvas>
+            <canvas id="game" width="1000" height="520"></canvas>
         </div>
 
         <div class="controls">
             <button onclick="startGame()">▶ START</button>
-            <button onclick="rotateCollimator()">↻ ROTATE COLLIMATOR</button>
-            <button onclick="rotateGravity()">🌍 SHIFT GRAVITY</button>
-            <button onclick="restartGame()">↺ RESTART</button>
+            <button onclick="rotate(-15)">↶ ROTATE LEFT</button>
+            <button onclick="rotate(15)">↷ ROTATE RIGHT</button>
+            <button onclick="resetGame()">↺ RESTART</button>
         </div>
 
-        <div id="message">Start your expedition through the sunken galleon!</div>
+        <div id="message">Start the mission and align the particle beam!</div>
 
         <div class="instructions">
-            <strong>MISSION BRIEFING</strong><br>
-            ⚡ Align the particle beam with the glowing target aperture.<br>
-            ⚙ Rotate the collimator to change its direction.<br>
-            🌍 Gravity shifts clockwise after every five actions.<br>
-            💣 Avoid the cannon ballast and complete your mission.
+            <strong>HOW TO PLAY</strong><br>
+            ⚡ The emitter sends particles towards the collimator.<br>
+            ⚙ Rotate the collimator to direct the beam.<br>
+            🎯 Hit the glowing target aperture to win.<br>
+            ⌨ Keyboard: A / D or arrow keys to rotate.
         </div>
 
-        <footer>G0605 • GALLEON COLLIMATOR • PHASE 2</footer>
+        <footer>G0605 • PHASE 3 • COLLIMATOR ENGINE</footer>
     </div>
 
     <script>
-        const canvas = document.getElementById("gameCanvas");
+        const canvas = document.getElementById("game");
         const ctx = canvas.getContext("2d");
 
-        let level = 1;
-        let moves = 0;
-        let gravity = 0;
         let angle = 0;
+        let moves = 0;
         let running = false;
+        let won = false;
         let animation = 0;
 
-        const gravityNames = ["DOWN", "LEFT", "UP", "RIGHT"];
+        const emitter = { x: 150, y: 260 };
+        const mirror = { x: 475, y: 260 };
+        const target = { x: 800, y: 260 };
 
         function updateHUD() {
-            document.getElementById("level").textContent = level + " / 5";
             document.getElementById("moves").textContent = moves;
-            document.getElementById("gravity").textContent = gravityNames[gravity];
+            document.getElementById("angle").textContent = angle + "°";
+            document.getElementById("status").textContent =
+                won ? "WON" : running ? "ACTIVE" : "READY";
         }
 
-        function background() {
+        function drawBackground() {
             let g = ctx.createLinearGradient(0, 0, 0, 520);
-            g.addColorStop(0, "#0b3447");
+            g.addColorStop(0, "#0b3549");
             g.addColorStop(1, "#041421");
             ctx.fillStyle = g;
             ctx.fillRect(0, 0, 1000, 520);
 
-            // Water particles
-            for (let i = 0; i < 45; i++) {
-                let x = (i * 137 + animation * .3) % 1000;
-                let y = (i * 79 + Math.sin(animation * .02 + i) * 12) % 520;
-                ctx.fillStyle = "rgba(105,220,255,.3)";
-                ctx.beginPath();
-                ctx.arc(x, y, 2 + (i % 3), 0, Math.PI * 2);
-                ctx.fill();
-            }
+            ctx.fillStyle = "#523526";
+            ctx.fillRect(0, 445, 1000, 75);
 
-            // Wooden ship floor
-            ctx.fillStyle = "#4a3024";
-            ctx.fillRect(0, 420, 1000, 100);
-            ctx.strokeStyle = "#98613a";
-            for (let y = 435; y < 520; y += 24) {
+            ctx.strokeStyle = "#a8794c";
+            for (let y = 455; y < 520; y += 22) {
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1000, y); ctx.stroke();
             }
 
-            // Ship supports
-            ctx.fillStyle = "#77482c";
-            ctx.fillRect(65, 50, 35, 370);
-            ctx.fillRect(900, 50, 35, 370);
-            ctx.fillRect(65, 50, 870, 25);
-
-            // Decorative ropes
-            ctx.strokeStyle = "#c08b4d";
-            ctx.lineWidth = 4;
-            ctx.beginPath();
-            ctx.moveTo(100, 80); ctx.lineTo(350, 250);
-            ctx.lineTo(100, 420);
-            ctx.moveTo(900, 80); ctx.lineTo(650, 250);
-            ctx.lineTo(900, 420);
-            ctx.stroke();
-
-            // Windows
-            ctx.fillStyle = "#082435";
-            ctx.fillRect(180, 75, 90, 65);
-            ctx.fillRect(730, 75, 90, 65);
+            for (let i = 0; i < 30; i++) {
+                let x = (i * 173 + animation * .25) % 1000;
+                let y = (i * 89) % 430;
+                ctx.fillStyle = "rgba(92,222,255,.25)";
+                ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+            }
         }
 
         function drawEmitter() {
-            ctx.fillStyle = "#657d89";
-            ctx.fillRect(85, 220, 90, 65);
-            ctx.fillStyle = "#b4d3d9";
-            ctx.fillRect(105, 235, 40, 35);
+            ctx.fillStyle = "#778d9b";
+            ctx.fillRect(90, 225, 60, 70);
 
-            ctx.fillStyle = "#00dfff";
+            ctx.fillStyle = "#00eaff";
             ctx.shadowBlur = 20;
             ctx.shadowColor = "#00eaff";
             ctx.beginPath();
-            ctx.arc(175, 252, 9, 0, Math.PI * 2);
+            ctx.arc(150, 260, 10, 0, Math.PI * 2);
             ctx.fill();
             ctx.shadowBlur = 0;
         }
 
         function drawTarget() {
             ctx.save();
-            ctx.translate(850, 250);
-            ctx.strokeStyle = "#ffcb64";
+            ctx.translate(target.x, target.y);
+            ctx.strokeStyle = "#ffc96a";
             ctx.lineWidth = 7;
             ctx.beginPath();
-            ctx.arc(0, 0, 38, 0, Math.PI * 2);
+            ctx.arc(0, 0, 40, 0, Math.PI * 2);
             ctx.stroke();
 
-            ctx.strokeStyle = "#00edff";
+            ctx.strokeStyle = "#00eaff";
             ctx.lineWidth = 4;
             ctx.shadowBlur = 20;
             ctx.shadowColor = "#00eaff";
             ctx.beginPath();
-            ctx.arc(0, 0, 22, 0, Math.PI * 2);
+            ctx.arc(0, 0, 23, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
-            ctx.shadowBlur = 0;
         }
 
-        function drawCollimator() {
+        function drawMirror() {
             ctx.save();
-            ctx.translate(475, 250);
+            ctx.translate(mirror.x, mirror.y);
             ctx.rotate(angle * Math.PI / 180);
 
-            ctx.fillStyle = "#916333";
-            ctx.fillRect(-40, -40, 80, 80);
-            ctx.strokeStyle = "#ffcf7b";
+            ctx.fillStyle = "#a66d36";
+            ctx.fillRect(-12, -70, 24, 140);
+
+            ctx.strokeStyle = "#ffe09a";
             ctx.lineWidth = 5;
-            ctx.strokeRect(-40, -40, 80, 80);
+            ctx.strokeRect(-12, -70, 24, 140);
 
-            ctx.fillStyle = "#ffe4a5";
-            ctx.fillRect(-8, -52, 16, 104);
-            ctx.fillStyle = "#30231c";
-            ctx.fillRect(-4, -40, 8, 80);
-
+            ctx.fillStyle = "#e4ffff";
+            ctx.fillRect(-5, -60, 10, 120);
             ctx.restore();
         }
 
-        function drawCannon() {
-            ctx.fillStyle = "#374c58";
-            ctx.fillRect(590, 345, 115, 55);
-            ctx.fillStyle = "#899ba4";
-            ctx.beginPath();
-            ctx.arc(610, 405, 13, 0, Math.PI * 2);
-            ctx.arc(685, 405, 13, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = "#aabac2";
-            ctx.fillRect(625, 320, 45, 28);
-            ctx.fillRect(660, 328, 85, 16);
+        function beamPath() {
+            const rad = angle * Math.PI / 180;
+            const dx = Math.cos(2 * rad);
+            const dy = Math.sin(2 * rad);
+            return { x: mirror.x + dx * 650, y: mirror.y + dy * 650, dx, dy };
         }
 
         function drawBeam() {
+            const p = beamPath();
+
             ctx.save();
-            ctx.shadowBlur = 18;
-            ctx.shadowColor = "#00f0ff";
-            ctx.strokeStyle = "#00eaff";
+            ctx.strokeStyle = "#00edff";
             ctx.lineWidth = 5;
-            ctx.setLineDash([15, 8]);
+            ctx.shadowBlur = 22;
+            ctx.shadowColor = "#00eaff";
             ctx.beginPath();
-            ctx.moveTo(175, 252);
-            ctx.lineTo(850, 252);
+            ctx.moveTo(emitter.x, emitter.y);
+            ctx.lineTo(mirror.x, mirror.y);
+            ctx.lineTo(p.x, p.y);
             ctx.stroke();
-            ctx.setLineDash([]);
             ctx.restore();
+
+            for (let i = 0; i < 12; i++) {
+                let t = ((animation * .012 + i / 12) % 1);
+                let x = emitter.x + (mirror.x - emitter.x) * t;
+                let y = emitter.y + (mirror.y - emitter.y) * t;
+                ctx.fillStyle = "#d9ffff";
+                ctx.beginPath();
+                ctx.arc(x, y, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
         }
 
-        function drawGravityIndicator() {
-            ctx.save();
-            ctx.translate(500, 70);
-            ctx.strokeStyle = "#5eeaff";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.arc(0, 0, 22, 0, Math.PI * 2);
-            ctx.stroke();
+        function checkWin() {
+            const p = beamPath();
+            const intersects = p.dx > 0 &&
+                Math.abs(p.y - target.y) < 24 &&
+                target.x > mirror.x;
 
-            ctx.fillStyle = "#ffcf70";
-            ctx.font = "bold 20px Arial";
-            ctx.textAlign = "center";
-            ctx.fillText(["↓", "←", "↑", "→"][gravity], 0, 7);
-            ctx.restore();
+            if (intersects) {
+                won = true;
+                running = false;
+                document.getElementById("message").textContent =
+                    "🎉 TARGET HIT! PARTICLE BEAM SUCCESSFULLY ALIGNED!";
+                updateHUD();
+            }
         }
 
         function draw() {
-            background();
+            drawBackground();
             drawEmitter();
-            drawBeam();
-            drawCollimator();
-            drawCannon();
             drawTarget();
-            drawGravityIndicator();
+            drawBeam();
+            drawMirror();
         }
 
         function startGame() {
+            if (won) return;
             running = true;
-            document.getElementById("status").textContent = "ACTIVE";
             document.getElementById("message").textContent =
-                "Expedition started! Rotate your collimator.";
-            draw();
+                "Mission active! Rotate the collimator to reach the target.";
+            updateHUD();
         }
 
-        function action() {
-            if (!running) return false;
+        function rotate(amount) {
+            if (!running || won) return;
+            angle = (angle + amount + 360) % 360;
             moves++;
-            if (moves % 5 === 0) {
-                gravity = (gravity + 1) % 4;
+            updateHUD();
+            draw();
+            checkWin();
+            if (!won) {
                 document.getElementById("message").textContent =
-                    "⚠ Gravity shifted clockwise!";
+                    "Collimator angle: " + angle + "°. Keep aligning!";
             }
-            updateHUD();
-            return true;
         }
 
-        function rotateCollimator() {
-            if (!action()) return;
-            angle = (angle + 45) % 360;
-            document.getElementById("message").textContent =
-                "Collimator rotated to " + angle + " degrees.";
-            draw();
-        }
-
-        function rotateGravity() {
-            if (!action()) return;
-            gravity = (gravity + 1) % 4;
-            document.getElementById("message").textContent =
-                "Gravity manually shifted!";
-            updateHUD();
-            draw();
-        }
-
-        function restartGame() {
-            moves = 0;
-            gravity = 0;
+        function resetGame() {
             angle = 0;
+            moves = 0;
+            won = false;
             running = false;
-            document.getElementById("status").textContent = "READY";
             document.getElementById("message").textContent =
-                "Expedition restarted. Prepare your beam!";
+                "Mission reset. Press START to begin.";
             updateHUD();
             draw();
         }
+
+        document.addEventListener("keydown", e => {
+            if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") rotate(-15);
+            if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") rotate(15);
+        });
 
         function animate() {
             animation++;
