@@ -159,7 +159,9 @@
         }
 
         .menuCard {
-            width: min(100%, 550px);
+            width: min(100%, 600px);
+            max-height: 90vh;
+            overflow: auto;
             padding: 28px 18px;
             background: #123443;
             border: 2px solid #bd914d;
@@ -193,6 +195,78 @@
             font-size: 12px;
             color: #8ab9c3;
             padding: 4px
+        }
+
+        .statsGrid,
+        .achievementGrid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0
+        }
+
+        .statCard,
+        .achievement {
+            background: #1a4655;
+            border: 1px solid #527580;
+            border-radius: 10px;
+            padding: 14px
+        }
+
+        .statCard strong {
+            display: block;
+            color: #ffd38b;
+            font-size: 25px;
+            margin: 7px
+        }
+
+        .statCard small {
+            color: #a9cbd0
+        }
+
+        .achievement {
+            opacity: .45;
+            text-align: left
+        }
+
+        .achievement.unlocked {
+            opacity: 1;
+            border-color: #f0c477;
+            background: #244e4c
+        }
+
+        .achievement .badgeIcon {
+            font-size: 27px
+        }
+
+        .achievement strong {
+            display: block;
+            color: #ffda91;
+            margin: 6px 0
+        }
+
+        .achievement small {
+            color: #bdd1d5;
+            line-height: 1.4
+        }
+
+        #toast {
+            position: fixed;
+            z-index: 30;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #205c51;
+            color: white;
+            padding: 14px 22px;
+            border: 1px solid #79e2b1;
+            border-radius: 10px;
+            transition: transform .4s;
+            pointer-events: none
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0)
         }
 
         @media(max-width:600px) {
@@ -242,6 +316,16 @@
             #objective {
                 font-size: 12px
             }
+
+            .statsGrid,
+            .achievementGrid {
+                gap: 6px
+            }
+
+            .statCard,
+            .achievement {
+                padding: 9px
+            }
         }
     </style>
 </head>
@@ -270,7 +354,7 @@
         <button class="controlButton" id="leftButton">↶<span>ROTATE LEFT</span></button>
         <button class="controlButton" id="rightButton">↷<span>ROTATE RIGHT</span></button>
     </div>
-    <div id="touchHint">Touch and hold the controls or swipe across the game to adjust the mirror.</div>
+    <div id="touchHint">Tap the controls or swipe across the game to adjust the mirror.</div>
 
     <div class="controls">
         <button onclick="pauseGame()">⏸ Pause</button>
@@ -280,9 +364,12 @@
     <div class="controls">
         <button onclick="toggleSound()" id="soundButton">🔊 Sound ON</button>
         <button onclick="toggleMusic()" id="musicButton">🎵 Music OFF</button>
+        <button onclick="showStats()">📊 Statistics</button>
+        <button onclick="showAchievements()">🏆 Achievements</button>
         <button onclick="showMenu()">Main Menu</button>
     </div>
     <div id="message">Welcome aboard!</div>
+    <div id="toast">🏆 Achievement unlocked!</div>
 
     <div class="screen" id="mainMenu">
         <div class="menuCard">
@@ -292,8 +379,10 @@
                 system.</p>
             <button onclick="startGame()">▶ PLAY GAME</button><br>
             <button onclick="showInstructions()">HOW TO PLAY</button><br>
+            <button onclick="showStats()">PLAYER STATISTICS</button><br>
+            <button onclick="showAchievements()">🏆 ACHIEVEMENTS</button><br>
             <button onclick="showSettings()">SETTINGS</button>
-            <p>5 Levels · Puzzle Adventure · Mobile Ready</p>
+            <p>5 Levels · Puzzle Adventure · Achievement System</p>
         </div>
     </div>
 
@@ -302,7 +391,7 @@
             <h2>HOW TO PLAY</h2>
             <p>⚡ Rotate the mirror to direct the energy beam into the target.</p>
             <p>⌨️ Desktop: A / D or arrow keys.</p>
-            <p>📱 Mobile: Tap the left and right controls or swipe on the game.</p>
+            <p>📱 Mobile: Tap the left and right controls or swipe.</p>
             <p>🌊 Every five actions, gravity rotates clockwise.</p>
             <p>⚠️ Avoid obstacles and ballast collisions.</p>
             <p>⭐ Earn up to three stars in each level.</p>
@@ -316,6 +405,29 @@
             <h2>SETTINGS</h2>
             <button onclick="toggleSound()" id="settingsSound">🔊 Sound ON</button><br>
             <button onclick="toggleMusic()" id="settingsMusic">🎵 Music OFF</button><br>
+            <button onclick="showMenu()">BACK TO MENU</button>
+        </div>
+    </div>
+
+    <div class="screen hidden" id="statsScreen">
+        <div class="menuCard">
+            <h2>📊 PLAYER STATISTICS</h2>
+            <div class="statsGrid">
+                <div class="statCard"><small>COMPLETED LEVELS</small><strong id="statLevels">0</strong></div>
+                <div class="statCard"><small>TOTAL STARS</small><strong id="statStars">0</strong></div>
+                <div class="statCard"><small>TOTAL ACTIONS</small><strong id="statActions">0</strong></div>
+                <div class="statCard"><small>CAMPAIGNS WON</small><strong id="statCampaigns">0</strong></div>
+                <div class="statCard"><small>BEST STARS</small><strong id="statBest">0 / 15</strong></div>
+                <div class="statCard"><small>ACHIEVEMENTS</small><strong id="statAchievements">0 / 6</strong></div>
+            </div>
+            <button onclick="showMenu()">BACK TO MENU</button>
+        </div>
+    </div>
+
+    <div class="screen hidden" id="achievementsScreen">
+        <div class="menuCard">
+            <h2>🏆 ACHIEVEMENTS</h2>
+            <div class="achievementGrid" id="achievementGrid"></div>
             <button onclick="showMenu()">BACK TO MENU</button>
         </div>
     </div>
@@ -336,6 +448,7 @@
             <p>You completed all five levels!</p>
             <h2 id="finalStars">15 / 15 ⭐</h2>
             <button onclick="resetCampaign();startGame()">PLAY AGAIN</button>
+            <button onclick="showAchievements()">VIEW ACHIEVEMENTS</button>
             <button onclick="showMenu()">MAIN MENU</button>
         </div>
     </div>
@@ -355,6 +468,15 @@
             { name: "The Captain's Vault", description: "The final precision alignment challenge.", targetY: 320, par: 7, obstacles: [{ x: 170, y: 75, w: 85, h: 115 }, { x: 290, y: 280, w: 80, h: 120 }, { x: 440, y: 75, w: 80, h: 110 }, { x: 560, y: 260, w: 90, h: 120 }, { x: 680, y: 80, w: 50, h: 100 }] }
         ];
 
+        const achievementDefinitions = [
+            { id: "first", icon: "🚀", name: "First Voyage", description: "Complete your first level." },
+            { id: "three", icon: "⭐", name: "Star Collector", description: "Earn your first three-star level." },
+            { id: "five", icon: "🧭", name: "Explorer", description: "Complete all five levels." },
+            { id: "perfect", icon: "💎", name: "Perfect Campaign", description: "Earn all 15 campaign stars." },
+            { id: "campaigns", icon: "🏆", name: "Veteran Captain", description: "Complete two campaigns." },
+            { id: "actions", icon: "⚡", name: "Quick Thinker", description: "Complete a level in three actions or fewer." }
+        ];
+
         let levelIndex = 0, angle = 0, actions = 0, gravityIndex = 0;
         let gameOver = false, won = false, campaignComplete = false;
         let paused = false, gameStarted = false;
@@ -362,18 +484,83 @@
         let cannon = { x: 400, y: 410 }, obstacles = [];
         let soundEnabled = true, musicEnabled = false;
         let audioContext = null, musicTimer = null, musicStep = 0;
-        let animationTime = 0, shake = 0;
-        let swipeStart = null, lastTouchRotate = 0;
+        let animationTime = 0, shake = 0, swipeStart = null;
 
-        const emitter = { x: 85, y: 240 }, mirror = { x: 400, y: 240 }, target = { x: 755, y: 240 };
+        let profile = loadProfile();
 
-        const bubbles = Array.from({ length: 55 }, () => ({
-            x: Math.random() * 850, y: Math.random() * 480, size: 1 + Math.random() * 4,
-            speed: .25 + Math.random() * .9, drift: Math.random() * 6
-        }));
-        const particles = Array.from({ length: 75 }, () => ({
-            x: Math.random() * 850, y: Math.random() * 480, size: 1 + Math.random() * 2, speed: .15 + Math.random() * .4
-        }));
+        function defaultProfile() {
+            return {
+                completedLevels: 0, totalStars: 0, totalActions: 0,
+                campaignsWon: 0, bestStars: 0, achievements: [],
+                completedLevelIds: []
+            };
+        }
+        function loadProfile() {
+            try {
+                const saved = JSON.parse(localStorage.getItem("galleonProfile"));
+                return saved ? { ...defaultProfile(), ...saved } : defaultProfile();
+            } catch (e) { return defaultProfile() }
+        }
+        function saveProfile() {
+            try { localStorage.setItem("galleonProfile", JSON.stringify(profile)) } catch (e) { }
+        }
+        function unlock(id) {
+            if (profile.achievements.includes(id)) return;
+            profile.achievements.push(id); saveProfile();
+            const a = achievementDefinitions.find(x => x.id === id);
+            if (a) showToast(a.icon + " " + a.name + " unlocked!");
+        }
+        function showToast(text) {
+            const t = document.getElementById("toast");
+            t.textContent = "🏆 " + text; t.classList.add("show");
+            setTimeout(() => t.classList.remove("show"), 2800);
+        }
+        function renderAchievements() {
+            achievementGrid.innerHTML = "";
+            achievementDefinitions.forEach(a => {
+                const unlocked = profile.achievements.includes(a.id);
+                const card = document.createElement("div");
+                card.className = "achievement" + (unlocked ? " unlocked" : "");
+                card.innerHTML = "<div class='badgeIcon'>" + a.icon + "</div><strong>" + a.name + "</strong><small>" + a.description + "</small><p>" + (unlocked ? "✓ UNLOCKED" : "🔒 LOCKED") + "</p>";
+                achievementGrid.appendChild(card);
+            });
+        }
+        function showAchievements() {
+            hideScreens(); renderAchievements();
+            achievementsScreen.classList.remove("hidden");
+        }
+        function showStats() {
+            hideScreens();
+            statLevels.textContent = profile.completedLevels;
+            statStars.textContent = profile.totalStars;
+            statActions.textContent = profile.totalActions;
+            statCampaigns.textContent = profile.campaignsWon;
+            statBest.textContent = profile.bestStars + " / 15";
+            statAchievements.textContent = profile.achievements.length + " / " + achievementDefinitions.length;
+            statsScreen.classList.remove("hidden");
+        }
+        function recordLevel() {
+            const id = levelIndex;
+            if (!profile.completedLevelIds.includes(id)) {
+                profile.completedLevelIds.push(id);
+                profile.completedLevels++;
+            }
+            profile.totalStars += levelStars;
+            profile.totalActions += actions;
+            profile.bestStars = Math.max(profile.bestStars, totalStars);
+            if (profile.completedLevels >= 1) unlock("first");
+            if (levelStars === 3) unlock("three");
+            if (actions <= 3) unlock("actions");
+            saveProfile();
+        }
+        function recordCampaign() {
+            profile.campaignsWon++;
+            profile.bestStars = Math.max(profile.bestStars, totalStars);
+            if (profile.campaignsWon >= 2) unlock("campaigns");
+            if (totalStars === 15) unlock("perfect");
+            unlock("five");
+            saveProfile();
+        }
 
         function hideScreens() { document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden")) }
         function showMenu() { paused = false; gameStarted = false; hideScreens(); mainMenu.classList.remove("hidden"); updateHUD() }
@@ -430,7 +617,6 @@
             status.textContent = campaignComplete ? "COMPLETE" : won ? "WON" : gameOver ? "FAILED" : paused ? "PAUSED" : gameStarted ? "ACTIVE" : "MENU";
             progressFill.style.width = ((levelIndex + (campaignComplete ? 1 : 0)) / 5 * 100) + "%";
         }
-
         function drawBackground() {
             const g = ctx.createLinearGradient(0, 0, 0, 480);
             g.addColorStop(0, "#07516a"); g.addColorStop(.55, "#092f45"); g.addColorStop(1, "#031923");
@@ -460,6 +646,9 @@
                 ctx.fillStyle = "rgba(199,242,225,.4)"; ctx.fillRect(p.x, p.y, p.size, p.size);
             });
         }
+        const bubbles = Array.from({ length: 55 }, () => ({ x: Math.random() * 850, y: Math.random() * 480, size: 1 + Math.random() * 4, speed: .25 + Math.random() * .9, drift: Math.random() * 6 }));
+        const particles = Array.from({ length: 75 }, () => ({ x: Math.random() * 850, y: Math.random() * 480, size: 1 + Math.random() * 2, speed: .15 + Math.random() * .4 }));
+
         function drawObstacles() {
             obstacles.forEach(o => {
                 const g = ctx.createLinearGradient(o.x, o.y, o.x + o.w, o.y + o.h);
@@ -546,14 +735,17 @@
         function playVictory() { tone(523, .2); setTimeout(() => tone(659, .2), 180); setTimeout(() => tone(784, .35), 360) }
         function completeLevel() {
             won = true; levelStars = actions <= levels[levelIndex].par ? 3 : actions <= levels[levelIndex].par + 3 ? 2 : 1;
-            totalStars += levelStars; playVictory(); message.textContent = "Level completed! You earned " + levelStars + " stars!";
+            totalStars += levelStars; recordLevel(); playVictory();
+            message.textContent = "Level completed! You earned " + levelStars + " stars!";
             updateHUD(); draw();
             setTimeout(() => {
                 if (!gameStarted || paused) return;
                 if (levelIndex < 4) { levelIndex++; loadLevel() }
                 else {
-                    campaignComplete = true; updateHUD(); draw(); message.textContent = "All five levels completed!";
-                    finalStars.textContent = totalStars + " / 15 ⭐"; victoryScreen.classList.remove("hidden");
+                    campaignComplete = true; recordCampaign(); updateHUD(); draw();
+                    message.textContent = "All five levels completed!";
+                    finalStars.textContent = totalStars + " / 15 ⭐";
+                    victoryScreen.classList.remove("hidden");
                 }
             }, 1800);
         }
@@ -573,16 +765,9 @@
         }
         function restartLevel() { if (!gameStarted || campaignComplete) return; loadLevel() }
         function resetCampaign() { levelIndex = 0; totalStars = 0; levelStars = 0; campaignComplete = false }
-
-        // Touch and mouse controls
         document.getElementById("leftButton").addEventListener("pointerdown", e => { e.preventDefault(); rotate(-1) });
         document.getElementById("rightButton").addEventListener("pointerdown", e => { e.preventDefault(); rotate(1) });
-
-        canvas.addEventListener("pointerdown", e => {
-            if (!gameStarted || paused) return;
-            canvas.setPointerCapture(e.pointerId);
-            swipeStart = { x: e.clientX, y: e.clientY };
-        });
+        canvas.addEventListener("pointerdown", e => { if (!gameStarted || paused) return; canvas.setPointerCapture(e.pointerId); swipeStart = { x: e.clientX, y: e.clientY } });
         canvas.addEventListener("pointerup", e => {
             if (!swipeStart) return;
             const dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
@@ -591,26 +776,17 @@
             swipeStart = null;
         });
         canvas.addEventListener("pointercancel", () => swipeStart = null);
-
-        // Keyboard controls
         document.addEventListener("keydown", e => {
             if (e.key === "Escape" && gameStarted) { if (paused) resumeGame(); else pauseGame() }
             if (e.key.toLowerCase() === "a" || e.key === "ArrowLeft") rotate(-1);
             if (e.key.toLowerCase() === "d" || e.key === "ArrowRight") rotate(1);
         });
-
         function toggleFullscreen() {
-            if (!document.fullscreenElement) {
-                if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { });
-            } else if (document.exitFullscreen) document.exitFullscreen();
+            if (!document.fullscreenElement) { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { }) }
+            else if (document.exitFullscreen) document.exitFullscreen();
         }
-
-        updateAudioButtons(); updateHUD(); draw();
-        function animationLoop() {
-            animationTime++;
-            if (gameStarted && !paused && !gameOver && !campaignComplete) draw();
-            requestAnimationFrame(animationLoop);
-        }
+        updateAudioButtons(); updateHUD(); renderAchievements(); draw();
+        function animationLoop() { animationTime++; if (gameStarted && !paused && !gameOver && !campaignComplete) draw(); requestAnimationFrame(animationLoop) }
         animationLoop();
     </script>
 </body>
