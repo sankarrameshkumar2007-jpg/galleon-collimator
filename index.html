@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
     <title>Galleon Collimator</title>
     <style>
         * {
@@ -19,7 +19,7 @@
         }
 
         header {
-            padding: 18px;
+            padding: 16px;
             background: #102e3c;
             border-bottom: 2px solid #d0a05b
         }
@@ -27,88 +27,50 @@
         h1 {
             margin: 0;
             color: #ffd38b;
-            letter-spacing: 3px
+            letter-spacing: 2px;
+            font-size: clamp(19px, 4vw, 30px)
         }
 
         .subtitle {
             color: #a8cbd0;
-            margin-top: 7px
+            margin-top: 7px;
+            font-size: 12px
         }
 
         .hud {
             display: flex;
             justify-content: center;
-            gap: 9px;
+            gap: 8px;
             flex-wrap: wrap;
-            padding: 14px
+            padding: 12px 5px
         }
 
         .panel {
             background: #143b49;
             border: 1px solid #54717a;
-            border-radius: 9px;
-            padding: 10px 17px;
-            min-width: 105px
+            border-radius: 8px;
+            padding: 9px 12px;
+            min-width: 85px
         }
 
         .panel small {
             display: block;
             color: #a9c5cb;
-            margin-bottom: 5px
+            margin-bottom: 4px;
+            font-size: 11px
         }
 
         .panel strong {
-            font-size: 17px;
+            font-size: 15px;
             color: #f6d39b
-        }
-
-        canvas {
-            display: block;
-            width: min(94vw, 850px);
-            height: auto;
-            margin: 5px auto;
-            border: 4px solid #a77c4a;
-            border-radius: 10px;
-            box-shadow: 0 0 30px #0b8390
-        }
-
-        .controls {
-            padding: 10px
-        }
-
-        button {
-            background: #c18c48;
-            color: #171b1b;
-            border: 0;
-            padding: 12px 17px;
-            margin: 5px;
-            border-radius: 7px;
-            font-weight: bold;
-            cursor: pointer
-        }
-
-        button:hover {
-            background: #ffda91;
-            transform: translateY(-1px)
-        }
-
-        #message {
-            min-height: 28px;
-            color: #f3d18c;
-            font-weight: bold
-        }
-
-        #objective {
-            color: #a9dce0;
-            margin: 5px
         }
 
         .progress {
             width: min(85vw, 600px);
-            height: 11px;
+            height: 10px;
             background: #263c45;
             border-radius: 20px;
-            margin: 10px auto;
+            margin: 5px auto 10px;
             overflow: hidden
         }
 
@@ -116,6 +78,72 @@
             height: 100%;
             background: #5de4c0;
             transition: width .4s
+        }
+
+        #objective {
+            color: #a9dce0;
+            margin: 7px;
+            padding: 0 8px;
+            font-size: 14px
+        }
+
+        canvas {
+            display: block;
+            width: min(96vw, 850px);
+            height: auto;
+            margin: 5px auto;
+            border: 3px solid #a77c4a;
+            border-radius: 9px;
+            box-shadow: 0 0 25px #0b8390;
+            touch-action: none
+        }
+
+        .controls {
+            padding: 7px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px
+        }
+
+        button {
+            background: #c18c48;
+            color: #171b1b;
+            border: 0;
+            padding: 12px 15px;
+            margin: 3px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            touch-action: manipulation
+        }
+
+        button:active {
+            transform: scale(.96);
+            background: #ffda91
+        }
+
+        .controlButton {
+            font-size: 20px;
+            min-width: 115px;
+            padding: 17px 20px;
+            background: #19677a;
+            color: white;
+            border: 1px solid #63d9e5
+        }
+
+        .controlButton span {
+            display: block;
+            font-size: 11px;
+            margin-top: 4px
+        }
+
+        #message {
+            min-height: 28px;
+            color: #f3d18c;
+            font-weight: bold;
+            padding: 5px
         }
 
         .screen {
@@ -126,12 +154,13 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px
+            padding: 16px;
+            overflow: auto
         }
 
         .menuCard {
             width: min(100%, 550px);
-            padding: 30px 22px;
+            padding: 28px 18px;
             background: #123443;
             border: 2px solid #bd914d;
             border-radius: 18px;
@@ -140,24 +169,79 @@
 
         .menuCard h2 {
             color: #f3c879;
-            font-size: 29px
+            font-size: 27px
         }
 
         .menuCard p {
             color: #c0d5d8;
-            line-height: 1.7
+            line-height: 1.6
         }
 
         .menuCard button {
-            min-width: 180px
+            min-width: 175px
         }
 
         .menuLogo {
-            font-size: 55px
+            font-size: 48px
         }
 
         .hidden {
             display: none !important
+        }
+
+        #touchHint {
+            font-size: 12px;
+            color: #8ab9c3;
+            padding: 4px
+        }
+
+        @media(max-width:600px) {
+            header {
+                padding: 12px 5px
+            }
+
+            .hud {
+                gap: 5px;
+                padding: 8px 3px
+            }
+
+            .panel {
+                min-width: 68px;
+                padding: 7px 8px
+            }
+
+            .panel small {
+                font-size: 9px
+            }
+
+            .panel strong {
+                font-size: 13px
+            }
+
+            canvas {
+                width: 98vw;
+                border-width: 2px
+            }
+
+            button {
+                padding: 10px 11px;
+                font-size: 12px
+            }
+
+            .controlButton {
+                min-width: 43%;
+                padding: 17px 8px;
+                font-size: 23px
+            }
+
+            .controls {
+                gap: 3px;
+                padding: 5px
+            }
+
+            #objective {
+                font-size: 12px
+            }
         }
     </style>
 </head>
@@ -183,10 +267,15 @@
     <canvas id="game" width="850" height="480"></canvas>
 
     <div class="controls">
-        <button onclick="rotate(-1)">↶ Rotate Left (A)</button>
-        <button onclick="rotate(1)">Rotate Right (D) ↷</button>
+        <button class="controlButton" id="leftButton">↶<span>ROTATE LEFT</span></button>
+        <button class="controlButton" id="rightButton">↷<span>ROTATE RIGHT</span></button>
+    </div>
+    <div id="touchHint">Touch and hold the controls or swipe across the game to adjust the mirror.</div>
+
+    <div class="controls">
         <button onclick="pauseGame()">⏸ Pause</button>
         <button onclick="restartLevel()">Restart Level</button>
+        <button onclick="toggleFullscreen()">⛶ Fullscreen</button>
     </div>
     <div class="controls">
         <button onclick="toggleSound()" id="soundButton">🔊 Sound ON</button>
@@ -204,7 +293,7 @@
             <button onclick="startGame()">▶ PLAY GAME</button><br>
             <button onclick="showInstructions()">HOW TO PLAY</button><br>
             <button onclick="showSettings()">SETTINGS</button>
-            <p>5 Levels · Puzzle Adventure · Underwater Exploration</p>
+            <p>5 Levels · Puzzle Adventure · Mobile Ready</p>
         </div>
     </div>
 
@@ -212,8 +301,8 @@
         <div class="menuCard">
             <h2>HOW TO PLAY</h2>
             <p>⚡ Rotate the mirror to direct the energy beam into the target.</p>
-            <p>A / Left Arrow: Rotate left.</p>
-            <p>D / Right Arrow: Rotate right.</p>
+            <p>⌨️ Desktop: A / D or arrow keys.</p>
+            <p>📱 Mobile: Tap the left and right controls or swipe on the game.</p>
             <p>🌊 Every five actions, gravity rotates clockwise.</p>
             <p>⚠️ Avoid obstacles and ballast collisions.</p>
             <p>⭐ Earn up to three stars in each level.</p>
@@ -274,26 +363,25 @@
         let soundEnabled = true, musicEnabled = false;
         let audioContext = null, musicTimer = null, musicStep = 0;
         let animationTime = 0, shake = 0;
+        let swipeStart = null, lastTouchRotate = 0;
 
         const emitter = { x: 85, y: 240 }, mirror = { x: 400, y: 240 }, target = { x: 755, y: 240 };
 
         const bubbles = Array.from({ length: 55 }, () => ({
-            x: Math.random() * 850, y: Math.random() * 480,
-            size: 1 + Math.random() * 4, speed: .25 + Math.random() * .9,
-            drift: Math.random() * 6
+            x: Math.random() * 850, y: Math.random() * 480, size: 1 + Math.random() * 4,
+            speed: .25 + Math.random() * .9, drift: Math.random() * 6
         }));
         const particles = Array.from({ length: 75 }, () => ({
-            x: Math.random() * 850, y: Math.random() * 480,
-            size: 1 + Math.random() * 2, speed: .15 + Math.random() * .4
+            x: Math.random() * 850, y: Math.random() * 480, size: 1 + Math.random() * 2, speed: .15 + Math.random() * .4
         }));
 
         function hideScreens() { document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden")) }
-        function showMenu() { paused = false; gameStarted = false; hideScreens(); document.getElementById("mainMenu").classList.remove("hidden"); updateHUD() }
-        function showInstructions() { hideScreens(); document.getElementById("instructionsScreen").classList.remove("hidden") }
-        function showSettings() { hideScreens(); document.getElementById("settingsScreen").classList.remove("hidden"); updateAudioButtons() }
+        function showMenu() { paused = false; gameStarted = false; hideScreens(); mainMenu.classList.remove("hidden"); updateHUD() }
+        function showInstructions() { hideScreens(); instructionsScreen.classList.remove("hidden") }
+        function showSettings() { hideScreens(); settingsScreen.classList.remove("hidden"); updateAudioButtons() }
         function startGame() { hideScreens(); gameStarted = true; paused = false; if (campaignComplete) resetCampaign(); loadLevel() }
-        function pauseGame() { if (!gameStarted || gameOver || campaignComplete || paused) return; paused = true; document.getElementById("pauseScreen").classList.remove("hidden") }
-        function resumeGame() { paused = false; document.getElementById("pauseScreen").classList.add("hidden") }
+        function pauseGame() { if (!gameStarted || gameOver || campaignComplete || paused) return; paused = true; pauseScreen.classList.remove("hidden") }
+        function resumeGame() { paused = false; pauseScreen.classList.add("hidden") }
 
         function updateAudioButtons() {
             soundButton.textContent = soundEnabled ? "🔊 Sound ON" : "🔇 Sound OFF";
@@ -322,7 +410,7 @@
         }
         function startMusic() {
             stopMusic(); const notes = [110, 146.83, 164.81, 146.83, 123.47, 146.83];
-            musicTimer = setInterval(() => { if (musicEnabled) { tone(notes[musicStep++ % notes.length], .7, "sine", .025) } }, 850);
+            musicTimer = setInterval(() => { if (musicEnabled) tone(notes[musicStep++ % notes.length], .7, "sine", .025) }, 850);
         }
         function stopMusic() { if (musicTimer) clearInterval(musicTimer); musicTimer = null }
 
@@ -336,36 +424,25 @@
         }
         function updateHUD() {
             level.textContent = String(levelIndex + 1).padStart(2, "0") + " / 05";
-            actionsEl.textContent = actions;
+            document.getElementById("actions").textContent = actions;
             gravity.textContent = gravityNames[gravityIndex];
             stars.textContent = totalStars + " / 15";
             status.textContent = campaignComplete ? "COMPLETE" : won ? "WON" : gameOver ? "FAILED" : paused ? "PAUSED" : gameStarted ? "ACTIVE" : "MENU";
             progressFill.style.width = ((levelIndex + (campaignComplete ? 1 : 0)) / 5 * 100) + "%";
         }
-        const actionsEl = document.getElementById("actions");
 
         function drawBackground() {
-            const gradient = ctx.createLinearGradient(0, 0, 0, 480);
-            gradient.addColorStop(0, "#07516a"); gradient.addColorStop(.55, "#092f45"); gradient.addColorStop(1, "#031923");
-            ctx.fillStyle = gradient; ctx.fillRect(0, 0, 850, 480);
-
-            // Sunlight shafts
+            const g = ctx.createLinearGradient(0, 0, 0, 480);
+            g.addColorStop(0, "#07516a"); g.addColorStop(.55, "#092f45"); g.addColorStop(1, "#031923");
+            ctx.fillStyle = g; ctx.fillRect(0, 0, 850, 480);
             for (let i = 0; i < 7; i++) {
                 const x = (i * 155 + animationTime * .22) % 1050 - 100;
                 ctx.save(); ctx.globalAlpha = .055 + Math.sin(animationTime / 35 + i) * .025;
-                ctx.fillStyle = "#a5f4f2";
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 70, 0); ctx.lineTo(x + 210, 440); ctx.lineTo(x + 120, 440); ctx.closePath(); ctx.fill(); ctx.restore();
+                ctx.fillStyle = "#a5f4f2"; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 70, 0); ctx.lineTo(x + 210, 440); ctx.lineTo(x + 120, 440); ctx.closePath(); ctx.fill(); ctx.restore();
             }
-
-            // Ship wooden frame
             ctx.fillStyle = "#49301e"; ctx.fillRect(0, 0, 850, 17); ctx.fillRect(0, 17, 18, 418); ctx.fillRect(832, 17, 18, 418);
             ctx.fillStyle = "#a87a47";
             for (let x = 0; x < 850; x += 70) { ctx.fillRect(x, 435, 68, 43); ctx.strokeStyle = "#57391f"; ctx.strokeRect(x, 435, 68, 43) }
-            ctx.strokeStyle = "#c89c65"; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(18, 55); ctx.lineTo(120, 55); ctx.lineTo(155, 17); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(832, 55); ctx.lineTo(730, 55); ctx.lineTo(695, 17); ctx.stroke();
-
-            // Portholes
             for (let x of [95, 285, 565, 755]) {
                 ctx.fillStyle = "#563c28"; ctx.beginPath(); ctx.arc(x, 65, 23, 0, Math.PI * 2); ctx.fill();
                 ctx.strokeStyle = "#d2a66e"; ctx.lineWidth = 5; ctx.stroke();
@@ -376,14 +453,11 @@
             bubbles.forEach(b => {
                 b.y -= b.speed; b.x += Math.sin(animationTime / 28 + b.drift) * .3;
                 if (b.y < -8) { b.y = 490; b.x = Math.random() * 850 }
-                ctx.strokeStyle = "rgba(151,237,245,.35)";
-                ctx.beginPath(); ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2); ctx.stroke();
+                ctx.strokeStyle = "rgba(151,237,245,.35)"; ctx.beginPath(); ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2); ctx.stroke();
             });
             particles.forEach(p => {
-                p.y -= p.speed;
-                if (p.y < 0) { p.y = 480; p.x = Math.random() * 850 }
-                ctx.fillStyle = "rgba(199,242,225,.4)";
-                ctx.fillRect(p.x, p.y, p.size, p.size);
+                p.y -= p.speed; if (p.y < 0) { p.y = 480; p.x = Math.random() * 850 }
+                ctx.fillStyle = "rgba(199,242,225,.4)"; ctx.fillRect(p.x, p.y, p.size, p.size);
             });
         }
         function drawObstacles() {
@@ -395,8 +469,7 @@
                 ctx.strokeStyle = "rgba(35,20,12,.6)"; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + o.w, o.y + o.h);
                 ctx.moveTo(o.x + o.w, o.y); ctx.lineTo(o.x, o.y + o.h); ctx.stroke();
-            }
-            )
+            });
         }
         function rayInfo() {
             const r = angle * Math.PI / 180, ray = { x: Math.cos(2 * r), y: Math.sin(2 * r) };
@@ -416,50 +489,37 @@
             return { ray, blocked, hit, firstHit };
         }
         function drawBeam() {
-            const result = rayInfo(), endX = mirror.x + result.ray.x * 500 * result.firstHit, endY = mirror.y + result.ray.y * 500 * result.firstHit;
+            const r = rayInfo(), ex = mirror.x + r.ray.x * 500 * r.firstHit, ey = mirror.y + r.ray.y * 500 * r.firstHit;
             ctx.save(); ctx.globalAlpha = .22; ctx.strokeStyle = "#36eaff"; ctx.lineWidth = 16; ctx.shadowBlur = 28; ctx.shadowColor = "#00eaff";
-            ctx.beginPath(); ctx.moveTo(emitter.x, emitter.y); ctx.lineTo(mirror.x, mirror.y); ctx.lineTo(endX, endY); ctx.stroke();
-            ctx.globalAlpha = 1; ctx.strokeStyle = result.blocked ? "#ff9a4b" : "#a1ffff"; ctx.lineWidth = 3;
-            ctx.shadowBlur = 15; ctx.beginPath(); ctx.moveTo(emitter.x, emitter.y); ctx.lineTo(mirror.x, mirror.y); ctx.lineTo(endX, endY); ctx.stroke();
-            ctx.restore();
+            ctx.beginPath(); ctx.moveTo(emitter.x, emitter.y); ctx.lineTo(mirror.x, mirror.y); ctx.lineTo(ex, ey); ctx.stroke();
+            ctx.globalAlpha = 1; ctx.strokeStyle = r.blocked ? "#ff9a4b" : "#a1ffff"; ctx.lineWidth = 3; ctx.shadowBlur = 15;
+            ctx.beginPath(); ctx.moveTo(emitter.x, emitter.y); ctx.lineTo(mirror.x, mirror.y); ctx.lineTo(ex, ey); ctx.stroke(); ctx.restore();
         }
         function drawMachine() {
-            // Emitter
             const glow = ctx.createRadialGradient(emitter.x, emitter.y, 3, emitter.x, emitter.y, 30);
             glow.addColorStop(0, "#b8ffff"); glow.addColorStop(1, "rgba(0,200,255,0)");
             ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 30, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#9aaeb3"; ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 17, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#49efff"; ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 8, 0, Math.PI * 2); ctx.fill();
-
-            // Mirror
             ctx.save(); ctx.translate(mirror.x, mirror.y); ctx.rotate(angle * Math.PI / 180);
-            ctx.shadowColor = "#4af4ff"; ctx.shadowBlur = 20;
-            ctx.fillStyle = "#d9f4f4"; ctx.fillRect(-47, -9, 94, 18);
-            ctx.fillStyle = "#45eaff"; ctx.fillRect(-44, -3, 88, 6);
-            ctx.restore();
-
-            // Target pulse
+            ctx.shadowColor = "#4af4ff"; ctx.shadowBlur = 20; ctx.fillStyle = "#d9f4f4"; ctx.fillRect(-47, -9, 94, 18);
+            ctx.fillStyle = "#45eaff"; ctx.fillRect(-44, -3, 88, 6); ctx.restore();
             const pulse = 29 + Math.sin(animationTime / 8) * 4;
-            ctx.save(); ctx.shadowColor = "#f9d26b"; ctx.shadowBlur = 20;
-            ctx.strokeStyle = won ? "#58ffab" : "#f7d36c"; ctx.lineWidth = 5;
+            ctx.save(); ctx.shadowColor = "#f9d26b"; ctx.shadowBlur = 20; ctx.strokeStyle = won ? "#58ffab" : "#f7d36c"; ctx.lineWidth = 5;
             ctx.beginPath(); ctx.arc(target.x, target.y, pulse, 0, Math.PI * 2); ctx.stroke();
-            ctx.beginPath(); ctx.arc(target.x, target.y, 13, 0, Math.PI * 2); ctx.stroke();
-            ctx.restore();
-
-            // Cannon ballast
+            ctx.beginPath(); ctx.arc(target.x, target.y, 13, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
             ctx.save(); ctx.shadowColor = "#000"; ctx.shadowBlur = 10;
             ctx.fillStyle = "#7b4d2c"; ctx.fillRect(cannon.x - 29, cannon.y - 22, 58, 44);
             ctx.strokeStyle = "#d7a76c"; ctx.lineWidth = 3; ctx.strokeRect(cannon.x - 29, cannon.y - 22, 58, 44);
             ctx.fillStyle = "#485f68"; ctx.beginPath(); ctx.arc(cannon.x, cannon.y, 17, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#9bb9bf"; ctx.beginPath(); ctx.arc(cannon.x, cannon.y, 8, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
+            ctx.fillStyle = "#9bb9bf"; ctx.beginPath(); ctx.arc(cannon.x, cannon.y, 8, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         }
         function draw() {
             ctx.save();
             if (shake > 0) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= .85; if (shake < .3) shake = 0 }
             drawBackground(); drawParticles(); drawObstacles(); drawBeam(); drawMachine();
-            const v = gravityVectors[gravityIndex];
-            ctx.strokeStyle = "#ffbd62"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(770, 65); ctx.lineTo(770 + v.x * 35, 65 + v.y * 35); ctx.stroke();
+            const v = gravityVectors[gravityIndex]; ctx.strokeStyle = "#ffbd62"; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.moveTo(770, 65); ctx.lineTo(770 + v.x * 35, 65 + v.y * 35); ctx.stroke();
             ctx.fillStyle = "white"; ctx.font = "12px Arial";
             ctx.fillText("SOURCE", 50, 205); ctx.fillText("COLLIMATOR", 360, 290);
             ctx.fillText("TARGET", 730, target.y - 42); ctx.fillText("BALLAST", cannon.x - 25, cannon.y + 39);
@@ -483,6 +543,7 @@
             }
             return Math.hypot(cannon.x - mirror.x, cannon.y - mirror.y) < 55;
         }
+        function playVictory() { tone(523, .2); setTimeout(() => tone(659, .2), 180); setTimeout(() => tone(784, .35), 360) }
         function completeLevel() {
             won = true; levelStars = actions <= levels[levelIndex].par ? 3 : actions <= levels[levelIndex].par + 3 ? 2 : 1;
             totalStars += levelStars; playVictory(); message.textContent = "Level completed! You earned " + levelStars + " stars!";
@@ -491,22 +552,18 @@
                 if (!gameStarted || paused) return;
                 if (levelIndex < 4) { levelIndex++; loadLevel() }
                 else {
-                    campaignComplete = true; updateHUD(); draw();
-                    message.textContent = "All five levels completed!";
-                    finalStars.textContent = totalStars + " / 15 ⭐";
-                    victoryScreen.classList.remove("hidden");
+                    campaignComplete = true; updateHUD(); draw(); message.textContent = "All five levels completed!";
+                    finalStars.textContent = totalStars + " / 15 ⭐"; victoryScreen.classList.remove("hidden");
                 }
             }, 1800);
         }
-        function playVictory() { tone(523, .2); setTimeout(() => tone(659, .2), 180); setTimeout(() => tone(784, .35), 360) }
         function rotate(direction) {
             if (!gameStarted || paused || gameOver || won || campaignComplete) return;
             angle = (angle + direction * 15 + 180) % 180; actions++; tone(240, .08, "triangle", .035);
             if (actions % 5 === 0) {
                 gravityIndex = (gravityIndex + 1) % 4; const v = gravityVectors[gravityIndex];
                 cannon.x = Math.max(55, Math.min(795, cannon.x + v.x * 45));
-                cannon.y = Math.max(55, Math.min(410, cannon.y + v.y * 45));
-                tone(150, .3, "sawtooth", .06);
+                cannon.y = Math.max(55, Math.min(410, cannon.y + v.y * 45)); tone(150, .3, "sawtooth", .06);
                 if (checkCollision()) { gameOver = true; shake = 15; tone(110, .5, "sawtooth", .1); message.textContent = "Ballast collision! Restart the level." }
             }
             const result = rayInfo();
@@ -516,13 +573,44 @@
         }
         function restartLevel() { if (!gameStarted || campaignComplete) return; loadLevel() }
         function resetCampaign() { levelIndex = 0; totalStars = 0; levelStars = 0; campaignComplete = false }
+
+        // Touch and mouse controls
+        document.getElementById("leftButton").addEventListener("pointerdown", e => { e.preventDefault(); rotate(-1) });
+        document.getElementById("rightButton").addEventListener("pointerdown", e => { e.preventDefault(); rotate(1) });
+
+        canvas.addEventListener("pointerdown", e => {
+            if (!gameStarted || paused) return;
+            canvas.setPointerCapture(e.pointerId);
+            swipeStart = { x: e.clientX, y: e.clientY };
+        });
+        canvas.addEventListener("pointerup", e => {
+            if (!swipeStart) return;
+            const dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+            if (Math.abs(dx) > 20) rotate(dx > 0 ? 1 : -1);
+            else if (Math.abs(dy) > 20) rotate(dy < 0 ? 1 : -1);
+            swipeStart = null;
+        });
+        canvas.addEventListener("pointercancel", () => swipeStart = null);
+
+        // Keyboard controls
         document.addEventListener("keydown", e => {
             if (e.key === "Escape" && gameStarted) { if (paused) resumeGame(); else pauseGame() }
             if (e.key.toLowerCase() === "a" || e.key === "ArrowLeft") rotate(-1);
             if (e.key.toLowerCase() === "d" || e.key === "ArrowRight") rotate(1);
         });
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { });
+            } else if (document.exitFullscreen) document.exitFullscreen();
+        }
+
         updateAudioButtons(); updateHUD(); draw();
-        function animationLoop() { animationTime++; if (gameStarted && !paused && !gameOver && !campaignComplete) draw(); requestAnimationFrame(animationLoop) }
+        function animationLoop() {
+            animationTime++;
+            if (gameStarted && !paused && !gameOver && !campaignComplete) draw();
+            requestAnimationFrame(animationLoop);
+        }
         animationLoop();
     </script>
 </body>
