@@ -742,8 +742,6 @@
         }
         }
 
-        $("leftButton").addEventListener("pointerdown", e => { e.preventDefault(); rotate(-1) });
-        $("rightButton").addEventListener("pointerdown", e => { e.preventDefault(); rotate(1) });
         canvas.addEventListener("pointerdown", e => {
             if (!running || paused) return;
             canvas.setPointerCapture(e.pointerId);
