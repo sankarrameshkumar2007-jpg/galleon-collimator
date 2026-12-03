@@ -13,9 +13,9 @@
         body {
             margin: 0;
             background: #071923;
-            color: #e9f5f5;
-            font-family: Arial, sans-serif;
-            text-align: center;
+            color: #eaf5f5;
+            font-family: Arial;
+            text-align: center
         }
 
         header {
@@ -31,24 +31,24 @@
         }
 
         .subtitle {
-            color: #9cbac1;
-            margin-top: 7px
+            margin-top: 7px;
+            color: #a9c5cb
         }
 
         .hud {
             display: flex;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
-            padding: 15px;
+            padding: 14px
         }
 
         .panel {
             background: #153744;
             border: 1px solid #42616a;
-            border-radius: 10px;
-            padding: 12px 20px;
-            min-width: 125px;
+            border-radius: 9px;
+            padding: 11px 18px;
+            min-width: 115px
         }
 
         .panel small {
@@ -58,7 +58,7 @@
         }
 
         .panel strong {
-            font-size: 19px;
+            font-size: 18px;
             color: #f4d18c
         }
 
@@ -67,25 +67,24 @@
             width: min(94vw, 850px);
             height: auto;
             margin: 5px auto;
-            background: #092b3b;
             border: 4px solid #9b7547;
             border-radius: 10px;
+            background: #092b3b
         }
 
         .controls {
-            padding: 16px
+            padding: 15px
         }
 
         button {
             background: #c18c48;
             color: #171b1b;
             border: 0;
-            padding: 12px 22px;
+            padding: 12px 20px;
             margin: 5px;
             border-radius: 7px;
             font-weight: bold;
-            cursor: pointer;
-            font-size: 15px;
+            cursor: pointer
         }
 
         button:hover {
@@ -107,17 +106,16 @@
 </head>
 
 <body>
-
     <header>
         <h1>⚓ GALLEON COLLIMATOR</h1>
-        <div class="subtitle">PHASE 4 — ROTATING GRAVITY SYSTEM</div>
+        <div class="subtitle">PHASE 5 — OBSTACLES & COLLISION SYSTEM</div>
     </header>
 
     <div class="hud">
         <div class="panel"><small>LEVEL</small><strong>01 / 05</strong></div>
         <div class="panel"><small>ACTIONS</small><strong id="actions">0</strong></div>
         <div class="panel"><small>GRAVITY</small><strong id="gravity">DOWN ↓</strong></div>
-        <div class="panel"><small>GRAVITY SHIFT</small><strong id="shift">5</strong></div>
+        <div class="panel"><small>OBSTACLES</small><strong id="obstacles">3</strong></div>
         <div class="panel"><small>STATUS</small><strong id="status">READY</strong></div>
     </div>
 
@@ -129,151 +127,171 @@
         <button onclick="restart()">Restart Level</button>
     </div>
 
-    <div id="message">Rotate the collimator and guide the beam into the target!</div>
+    <div id="message">Avoid obstacles and direct the beam into the target!</div>
 
     <div class="instructions">
-        <b>How to play:</b><br>
-        1. Rotate the collimator using A / D or the buttons.<br>
-        2. Every 5 actions, gravity rotates clockwise.<br>
-        3. The cannon ballast moves with gravity.<br>
-        4. Avoid the dangerous ballast zone and hit the target.
+        <b>Controls:</b> A / Left Arrow = rotate left. D / Right Arrow = rotate right.<br>
+        Every 5 actions gravity changes direction and moves the ballast.<br>
+        Avoid the wooden crates, metal supports and cannon ballast.
     </div>
 
     <script>
         const canvas = document.getElementById("game");
         const ctx = canvas.getContext("2d");
 
-        let angle = 0;
-        let actions = 0;
-        let gravityIndex = 0;
-        let gameOver = false;
-        let won = false;
+        let angle = 0, actions = 0, gravityIndex = 0;
+        let gameOver = false, won = false;
+        let collisionFlash = 0;
+
+        const emitter = { x: 85, y: 240 };
+        const mirror = { x: 400, y: 240 };
+        const target = { x: 755, y: 240 };
+        let cannon = { x: 400, y: 390 };
 
         const gravityNames = ["DOWN ↓", "LEFT ←", "UP ↑", "RIGHT →"];
         const gravityVectors = [
-            { x: 0, y: 1 },
-            { x: -1, y: 0 },
-            { x: 0, y: -1 },
-            { x: 1, y: 0 }
+            { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }, { x: 1, y: 0 }
         ];
 
-        const emitter = { x: 90, y: 250 };
-        const mirror = { x: 410, y: 250 };
-        const target = { x: 735, y: 250 };
-        let cannon = { x: 410, y: 390 };
+        const obstacles = [
+            { x: 220, y: 130, w: 65, h: 75, type: "crate", name: "WOODEN CRATE" },
+            { x: 570, y: 330, w: 80, h: 65, type: "crate", name: "SUPPLY BOX" },
+            { x: 570, y: 95, w: 35, h: 105, type: "metal", name: "METAL SUPPORT" }
+        ];
 
-        function updateHUD() {
-            document.getElementById("actions").textContent = actions;
-            document.getElementById("gravity").textContent = gravityNames[gravityIndex];
-            document.getElementById("shift").textContent = 5 - (actions % 5);
-            document.getElementById("status").textContent =
-                won ? "WON" : gameOver ? "FAILED" : "ACTIVE";
+        function resetObstacles() {
+            obstacles[0] = { x: 220, y: 130, w: 65, h: 75, type: "crate", name: "WOODEN CRATE" };
+            obstacles[1] = { x: 570, y: 330, w: 80, h: 65, type: "crate", name: "SUPPLY BOX" };
+            obstacles[2] = { x: 570, y: 95, w: 35, h: 105, type: "metal", name: "METAL SUPPORT" };
         }
 
-        function drawBackground() {
-            ctx.fillStyle = "#092b3b";
-            ctx.fillRect(0, 0, 850, 480);
+        function hud() {
+            document.getElementById("actions").textContent = actions;
+            document.getElementById("gravity").textContent = gravityNames[gravityIndex];
+            document.getElementById("obstacles").textContent = obstacles.length;
+            document.getElementById("status").textContent = won ? "WON" : gameOver ? "FAILED" : "ACTIVE";
+        }
 
-            // Water
-            for (let i = 0; i < 12; i++) {
-                ctx.strokeStyle = "rgba(90,180,190,.12)";
+        function background() {
+            ctx.fillStyle = "#092b3b"; ctx.fillRect(0, 0, 850, 480);
+
+            for (let i = 0; i < 15; i++) {
+                ctx.strokeStyle = "rgba(100,190,200,.12)";
                 ctx.beginPath();
-                ctx.arc((i * 97 + actions * 2) % 850, 80 + (i % 4) * 95, 30, 0, Math.PI * 2);
+                ctx.arc((i * 83 + actions * 2) % 850, 50 + (i % 5) * 80, 25, 0, Math.PI * 2);
                 ctx.stroke();
             }
 
-            // Ship floor
-            ctx.fillStyle = "#503a28";
-            ctx.fillRect(0, 435, 850, 45);
+            ctx.fillStyle = "#503a28"; ctx.fillRect(0, 435, 850, 45);
             for (let x = 0; x < 850; x += 70) {
-                ctx.strokeStyle = "#8a6740";
-                ctx.strokeRect(x, 435, 70, 45);
+                ctx.strokeStyle = "#987044"; ctx.strokeRect(x, 435, 70, 45);
             }
-
-            // Ship beams
             ctx.fillStyle = "#68492e";
             ctx.fillRect(0, 0, 850, 18);
             ctx.fillRect(0, 18, 18, 417);
             ctx.fillRect(832, 18, 18, 417);
 
-            // Decorations
-            ctx.fillStyle = "#c09a5b";
-            ctx.fillRect(150, 35, 5, 85);
-            ctx.fillRect(690, 35, 5, 85);
-            ctx.strokeStyle = "#c09a5b";
-            ctx.beginPath();
-            ctx.moveTo(18, 100); ctx.lineTo(150, 35);
-            ctx.moveTo(832, 100); ctx.lineTo(695, 35);
-            ctx.stroke();
-
             ctx.fillStyle = "#d4b47a";
             ctx.font = "14px Arial";
-            ctx.fillText("UNDERWATER GALLEON", 25, 410);
+            ctx.fillText("UNDERWATER GALLEON", 25, 415);
+        }
+
+        function drawObstacles() {
+            obstacles.forEach(o => {
+                ctx.fillStyle = o.type === "crate" ? "#98613a" : "#657c87";
+                ctx.fillRect(o.x, o.y, o.w, o.h);
+                ctx.strokeStyle = o.type === "crate" ? "#d6a76b" : "#c0d0d5";
+                ctx.lineWidth = 3;
+                ctx.strokeRect(o.x, o.y, o.w, o.h);
+
+                if (o.type === "crate") {
+                    ctx.beginPath();
+                    ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + o.w, o.y + o.h);
+                    ctx.moveTo(o.x + o.w, o.y); ctx.lineTo(o.x, o.y + o.h);
+                    ctx.stroke();
+                } else {
+                    for (let y = o.y + 15; y < o.y + o.h; y += 25) {
+                        ctx.beginPath(); ctx.moveTo(o.x, y); ctx.lineTo(o.x + o.w, y); ctx.stroke();
+                    }
+                }
+
+                ctx.fillStyle = "#e4d2ac";
+                ctx.font = "10px Arial";
+                ctx.fillText(o.name, o.x - 5, o.y - 7);
+            });
         }
 
         function drawEmitter() {
             ctx.fillStyle = "#b7c8ce";
-            ctx.beginPath();
-            ctx.arc(emitter.x, emitter.y, 17, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 17, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#35e7ff";
-            ctx.beginPath();
-            ctx.arc(emitter.x, emitter.y, 8, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "white";
-            ctx.font = "13px Arial";
-            ctx.fillText("BEAM SOURCE", 55, 215);
+            ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "white"; ctx.font = "12px Arial";
+            ctx.fillText("BEAM SOURCE", 45, 205);
         }
 
-        function drawTarget() {
-            ctx.strokeStyle = won ? "#55ff9b" : "#f4c75e";
-            ctx.lineWidth = 5;
-            ctx.beginPath();
-            ctx.arc(target.x, target.y, 27, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(target.x, target.y, 13, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.fillStyle = won ? "#55ff9b" : "#f4c75e";
-            ctx.font = "13px Arial";
-            ctx.fillText("TARGET", 710, 205);
+        function beamRay() {
+            const r = angle * Math.PI / 180;
+            return { x: Math.cos(2 * r), y: Math.sin(2 * r) };
         }
 
-        function getBeam() {
-            const radians = angle * Math.PI / 180;
-            // Reflection of a horizontal incoming beam from a mirror.
-            const outgoing = 2 * radians;
-            return {
-                x: Math.cos(outgoing),
-                y: Math.sin(outgoing)
-            };
+        function lineRectHit(x1, y1, x2, y2, o) {
+            const steps = 100;
+            for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                const x = x1 + (x2 - x1) * t;
+                const y = y1 + (y2 - y1) * t;
+                if (x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h) return true;
+            }
+            return false;
         }
 
-        function beamHitsTarget() {
-            const ray = getBeam();
-            const dx = target.x - mirror.x;
-            const dy = target.y - mirror.y;
-            if (ray.x <= 0) return false;
-            const t = dx / ray.x;
-            if (t <= 0) return false;
-            const projectedY = mirror.y + ray.y * t;
-            return Math.abs(projectedY - target.y) < 24;
+        function calculateBeam() {
+            const ray = beamRay();
+            const end = { x: mirror.x + ray.x * 430, y: mirror.y + ray.y * 430 };
+            let blocked = false, hitTarget = false;
+            let firstHit = 1;
+
+            obstacles.forEach(o => {
+                for (let i = 0; i <= 100; i++) {
+                    const t = i / 100;
+                    const x = mirror.x + (end.x - mirror.x) * t;
+                    const y = mirror.y + (end.y - mirror.y) * t;
+                    if (x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h) {
+                        blocked = true; firstHit = Math.min(firstHit, t); break;
+                    }
+                }
+            });
+
+            const targetT = (target.x - mirror.x) / ray.x;
+            if (ray.x > 0 && targetT > 0) {
+                const projectedY = mirror.y + ray.y * targetT;
+                hitTarget = Math.abs(projectedY - target.y) < 25;
+                if (hitTarget) {
+                    const targetPosition = targetT / 430;
+                    if (targetPosition > firstHit) hitTarget = false;
+                }
+            }
+            return { ray, end, blocked, hitTarget, firstHit };
         }
 
         function drawBeam() {
-            const ray = getBeam();
+            const result = calculateBeam();
             ctx.save();
-            ctx.strokeStyle = "#40edff";
             ctx.lineWidth = 4;
-            ctx.shadowColor = "#40edff";
-            ctx.shadowBlur = 14;
-
+            ctx.strokeStyle = result.blocked ? "#ff8a45" : "#42efff";
+            ctx.shadowColor = ctx.strokeStyle;
+            ctx.shadowBlur = 13;
             ctx.beginPath();
             ctx.moveTo(emitter.x, emitter.y);
             ctx.lineTo(mirror.x, mirror.y);
-            ctx.lineTo(mirror.x + ray.x * 420, mirror.y + ray.y * 420);
+            ctx.lineTo(
+                mirror.x + result.ray.x * 430 * result.firstHit,
+                mirror.y + result.ray.y * 430 * result.firstHit
+            );
             ctx.stroke();
             ctx.restore();
+            return result;
         }
 
         function drawMirror() {
@@ -285,96 +303,80 @@
             ctx.fillStyle = "#55eaff";
             ctx.fillRect(-45, -2, 90, 4);
             ctx.restore();
-
             ctx.fillStyle = "#f4d18c";
-            ctx.font = "13px Arial";
-            ctx.fillText("COLLIMATOR", 365, 300);
+            ctx.font = "12px Arial";
+            ctx.fillText("COLLIMATOR", 360, 290);
+        }
+
+        function drawTarget() {
+            ctx.strokeStyle = won ? "#55ff9b" : "#f4c75e";
+            ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.arc(target.x, target.y, 27, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(target.x, target.y, 13, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = "#f4c75e"; ctx.font = "12px Arial";
+            ctx.fillText("TARGET", 730, 200);
         }
 
         function drawCannon() {
             ctx.save();
             ctx.translate(cannon.x, cannon.y);
-            ctx.fillStyle = "#9a7043";
-            ctx.fillRect(-28, -22, 56, 44);
+            ctx.fillStyle = "#9a7043"; ctx.fillRect(-28, -22, 56, 44);
             ctx.fillStyle = "#4d6670";
-            ctx.beginPath();
-            ctx.arc(0, 0, 17, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#d0a75c";
-            ctx.beginPath();
-            ctx.arc(0, 0, 8, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
-
-            ctx.fillStyle = "#e9bd76";
-            ctx.font = "12px Arial";
-            ctx.fillText("BALLAST", cannon.x - 27, cannon.y + 38);
+            ctx.fillStyle = "#e9bd76"; ctx.font = "12px Arial";
+            ctx.fillText("BALLAST", cannon.x - 25, cannon.y + 37);
         }
 
-        function drawGravityArrow() {
+        function drawGravity() {
             const v = gravityVectors[gravityIndex];
-            ctx.strokeStyle = "#ffbd62";
-            ctx.lineWidth = 5;
-            ctx.beginPath();
-            ctx.moveTo(770, 75);
-            ctx.lineTo(770 + v.x * 35, 75 + v.y * 35);
-            ctx.stroke();
-
-            const tipX = 770 + v.x * 35;
-            const tipY = 75 + v.y * 35;
+            ctx.strokeStyle = "#ffbd62"; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.moveTo(770, 65);
+            ctx.lineTo(770 + v.x * 35, 65 + v.y * 35); ctx.stroke();
             ctx.fillStyle = "#ffbd62";
-            ctx.beginPath();
-            ctx.arc(tipX, tipY, 6, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "white";
-            ctx.font = "12px Arial";
-            ctx.fillText("GRAVITY", 735, 35);
+            ctx.beginPath(); ctx.arc(770 + v.x * 35, 65 + v.y * 35, 6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "white"; ctx.font = "12px Arial";
+            ctx.fillText("GRAVITY", 735, 28);
         }
 
         function draw() {
-            drawBackground();
-            drawGravityArrow();
+            background();
+            drawGravity();
+            drawObstacles();
             drawEmitter();
-            drawBeam();
+            const result = drawBeam();
             drawMirror();
             drawTarget();
             drawCannon();
 
-            if (won) {
-                ctx.fillStyle = "rgba(0,0,0,.65)";
-                ctx.fillRect(200, 170, 450, 100);
-                ctx.fillStyle = "#62ffad";
-                ctx.font = "bold 32px Arial";
-                ctx.fillText("TARGET ALIGNED!", 285, 230);
+            if (collisionFlash > 0) {
+                ctx.fillStyle = "rgba(255,50,30,.15)";
+                ctx.fillRect(0, 0, 850, 480);
+                collisionFlash--;
             }
-            if (gameOver) {
+
+            if (won || gameOver) {
                 ctx.fillStyle = "rgba(0,0,0,.7)";
-                ctx.fillRect(200, 170, 450, 100);
-                ctx.fillStyle = "#ff7777";
+                ctx.fillRect(180, 170, 490, 105);
+                ctx.fillStyle = won ? "#62ffad" : "#ff7777";
                 ctx.font = "bold 30px Arial";
-                ctx.fillText("BALLAST COLLISION!", 255, 230);
+                ctx.fillText(won ? "TARGET ALIGNED!" : "COLLISION DETECTED!", 220, 230);
             }
+            return result;
         }
 
-        function moveCannon() {
-            const v = gravityVectors[gravityIndex];
-            cannon.x += v.x * 45;
-            cannon.y += v.y * 45;
-
-            // Keep ballast inside the ship
-            cannon.x = Math.max(55, Math.min(795, cannon.x));
-            cannon.y = Math.max(55, Math.min(410, cannon.y));
-        }
-
-        function checkCollision() {
+        function checkBallastCollision() {
+            for (const o of obstacles) {
+                if (cannon.x + 24 > o.x && cannon.x - 24 < o.x + o.w &&
+                    cannon.y + 24 > o.y && cannon.y - 24 < o.y + o.h) {
+                    return true;
+                }
+            }
             const dx = cannon.x - mirror.x;
             const dy = cannon.y - mirror.y;
-            const distance = Math.sqrt(dx * dx + dy * dy);
-            if (distance < 65) {
-                gameOver = true;
-                document.getElementById("message").textContent =
-                    "Ballast collided with the collimator! Restart the level.";
-            }
+            return Math.sqrt(dx * dx + dy * dy) < 55;
         }
 
         function rotate(direction) {
@@ -386,45 +388,51 @@
 
             if (actions % 5 === 0) {
                 gravityIndex = (gravityIndex + 1) % 4;
-                moveCannon();
-                checkCollision();
+                const v = gravityVectors[gravityIndex];
+                cannon.x = Math.max(55, Math.min(795, cannon.x + v.x * 45));
+                cannon.y = Math.max(55, Math.min(410, cannon.y + v.y * 45));
 
-                if (!gameOver) {
+                if (checkBallastCollision()) {
+                    gameOver = true;
+                    collisionFlash = 10;
                     document.getElementById("message").textContent =
-                        "Gravity shifted! Direction: " + gravityNames[gravityIndex];
+                        "Ballast collision! Restart and try another route.";
+                } else {
+                    document.getElementById("message").textContent =
+                        "Gravity shifted to " + gravityNames[gravityIndex];
                 }
             }
 
-            if (!gameOver && beamHitsTarget()) {
+            const result = draw();
+
+            if (!gameOver && result.blocked) {
+                document.getElementById("message").textContent =
+                    "Beam blocked by an obstacle! Try another angle.";
+            } else if (!gameOver && result.hitTarget) {
                 won = true;
                 document.getElementById("message").textContent =
-                    "Excellent! The beam has reached the target!";
+                    "Excellent! You aligned the beam with the target!";
             }
 
-            updateHUD();
-            draw();
+            hud(); draw();
         }
 
         function restart() {
-            angle = 0;
-            actions = 0;
-            gravityIndex = 0;
-            gameOver = false;
-            won = false;
-            cannon = { x: 410, y: 390 };
+            angle = 0; actions = 0; gravityIndex = 0;
+            gameOver = false; won = false; collisionFlash = 0;
+            cannon = { x: 400, y: 390 };
+            resetObstacles();
             document.getElementById("message").textContent =
-                "Level restarted. Align the beam with the target!";
-            updateHUD();
-            draw();
+                "Level restarted. Find a clear beam path!";
+            hud(); draw();
         }
 
-        document.addEventListener("keydown", function (e) {
+        document.addEventListener("keydown", e => {
             if (e.key.toLowerCase() === "a" || e.key === "ArrowLeft") rotate(-1);
             if (e.key.toLowerCase() === "d" || e.key === "ArrowRight") rotate(1);
         });
 
-        updateHUD();
-        draw();
+        hud(); draw();
     </script>
 </body>
 
