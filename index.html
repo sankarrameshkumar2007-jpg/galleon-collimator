@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G0605 - Galleon Collimator</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #061522;
+            color: #e8f7ff;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game {
+            width: min(1000px, 96vw);
+            padding: 22px;
+            background: linear-gradient(145deg, #102d3b, #07131f);
+            border: 1px solid #286078;
+            border-radius: 16px;
+            box-shadow: 0 0 35px #00c8ff22;
+        }
+
+        header {
+            text-align: center
+        }
+
+        h1 {
+            color: #48dcff;
+            letter-spacing: 3px;
+            margin-bottom: 5px
+        }
+
+        .subtitle {
+            color: #92b8c9
+        }
+
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 18px 0
+        }
+
+        .stat {
+            background: #163849;
+            padding: 12px 18px;
+            border-radius: 8px
+        }
+
+        canvas {
+            width: 100%;
+            display: block;
+            background: #071c2b;
+            border: 2px solid #286078;
+            border-radius: 10px
+        }
+
+        .controls {
+            text-align: center;
+            margin-top: 18px
+        }
+
+        button {
+            background: #087d9d;
+            color: white;
+            border: 0;
+            border-radius: 7px;
+            padding: 11px 20px;
+            margin: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #05a9d2
+        }
+
+        #message {
+            text-align: center;
+            color: #7deaff;
+            min-height: 24px;
+            margin-top: 12px
+        }
+
+        footer {
+            text-align: center;
+            color: #668c9e;
+            font-size: 12px;
+            margin-top: 15px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="game">
+        <header>
+            <h1>⚓ GALLEON COLLIMATOR</h1>
+            <div class="subtitle">Sunken Galleon • Rigging & Ballast Strategy</div>
+        </header>
+
+        <div class="hud">
+            <div class="stat">LEVEL: <span id="level">1</span>/5</div>
+            <div class="stat">MOVES: <span id="moves">0</span></div>
+            <div class="stat">GRAVITY: <span id="gravity">DOWN</span></div>
+            <div class="stat">STATUS: <span id="status">READY</span></div>
+        </div>
+
+        <canvas id="gameCanvas" width="900" height="470"></canvas>
+
+        <div class="controls">
+            <button onclick="startGame()">START GAME</button>
+            <button onclick="rotateGravity()">ROTATE GRAVITY</button>
+            <button onclick="restartGame()">RESTART</button>
+        </div>
+        <div id="message">Align the glowing beam with the target aperture!</div>
+        <footer>G0605 • Galleon Collimator • HTML5 Canvas Strategy Game</footer>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let level = 1;
+        let moves = 0;
+        let gravity = 0;
+        let running = false;
+
+        function drawBackground() {
+            ctx.fillStyle = "#071c2b";
+            ctx.fillRect(0, 0, 900, 470);
+
+            ctx.strokeStyle = "#15394a";
+            ctx.lineWidth = 2;
+
+            for (let x = 0; x < 900; x += 60) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, 470);
+                ctx.stroke();
+            }
+            for (let y = 0; y < 470; y += 60) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(900, y);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = "#173b49";
+            ctx.fillRect(0, 390, 900, 80);
+
+            ctx.fillStyle = "#a56b38";
+            ctx.fillRect(100, 80, 30, 310);
+            ctx.fillRect(770, 80, 30, 310);
+
+            ctx.fillStyle = "#c18a48";
+            ctx.fillRect(100, 80, 700, 15);
+        }
+
+        function drawObjects() {
+            // Beam emitter
+            ctx.fillStyle = "#8295a1";
+            ctx.fillRect(55, 210, 65, 50);
+
+            // Target
+            ctx.strokeStyle = "#48eaff";
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(820, 235, 24, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Collimator
+            ctx.fillStyle = "#b77b3d";
+            ctx.fillRect(400, 190, 45, 45);
+            ctx.fillStyle = "#ffdc85";
+            ctx.fillRect(412, 198, 20, 29);
+
+            // Cannon ballast
+            ctx.fillStyle = "#586d7b";
+            ctx.fillRect(570, 320, 90, 45);
+            ctx.fillStyle = "#a9c0ce";
+            ctx.fillRect(590, 310, 50, 15);
+        }
+
+        function drawBeam() {
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = "#00eaff";
+            ctx.strokeStyle = "#00eaff";
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(120, 235);
+            ctx.lineTo(820, 235);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+        }
+
+        function draw() {
+            drawBackground();
+            drawObjects();
+            drawBeam();
+        }
+
+        function updateHUD() {
+            document.getElementById("level").textContent = level;
+            document.getElementById("moves").textContent = moves;
+            document.getElementById("gravity").textContent =
+                ["DOWN", "LEFT", "UP", "RIGHT"][gravity];
+        }
+
+        function startGame() {
+            running = true;
+            document.getElementById("status").textContent = "PLAYING";
+            document.getElementById("message").textContent =
+                "Game started! Explore the sunken galleon.";
+            draw();
+        }
+
+        function rotateGravity() {
+            if (!running) return;
+            moves++;
+            if (moves % 5 === 0) {
+                gravity = (gravity + 1) % 4;
+                document.getElementById("message").textContent =
+                    "Gravity shifted 90 degrees clockwise!";
+            }
+            updateHUD();
+        }
+
+        function restartGame() {
+            level = 1;
+            moves = 0;
+            gravity = 0;
+            running = false;
+            document.getElementById("status").textContent = "READY";
+            document.getElementById("message").textContent =
+                "Level restarted. Prepare your collimator!";
+            updateHUD();
+            draw();
+        }
+
+        canvas.addEventListener("click", () => {
+            if (!running) return;
+            document.getElementById("message").textContent =
+                "Collimator interaction system will be activated in the next phase.";
+        });
+
+        draw();
+        updateHUD();
+    </script>
+</body>
+
+</html>
