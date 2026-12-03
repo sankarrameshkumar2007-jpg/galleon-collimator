@@ -293,6 +293,7 @@
 </head>
 
 <body>
+
     <header>
         <h1>⚓ GALLEON COLLIMATOR</h1>
         <p>THE SUNKEN SHIP PUZZLE ADVENTURE · FINAL EDITION</p>
@@ -305,6 +306,7 @@
         <div class="panel"><small>STARS</small><strong id="starDisplay">0 / 15</strong></div>
         <div class="panel"><small>STATUS</small><strong id="statusDisplay">MENU</strong></div>
     </div>
+
     <div class="progress">
         <div id="progressFill"></div>
     </div>
@@ -316,7 +318,9 @@
         <button class="control" id="leftButton">↶<span>ROTATE LEFT</span></button>
         <button class="control" id="rightButton">↷<span>ROTATE RIGHT</span></button>
     </div>
+
     <div id="message">Welcome aboard, captain!</div>
+
     <div class="controls">
         <button onclick="pauseGame()">⏸ Pause</button>
         <button onclick="restartLevel()">Restart</button>
@@ -324,6 +328,7 @@
         <button onclick="showStats()">📊 Statistics</button>
         <button onclick="showAchievements()">🏆 Achievements</button>
     </div>
+
     <div class="controls">
         <button onclick="toggleSound()" id="soundButton">🔊 Sound ON</button>
         <button onclick="toggleFullscreen()">⛶ Fullscreen</button>
@@ -418,7 +423,8 @@
 
     <script>
         const $ = id => document.getElementById(id);
-        const canvas = $("game"), ctx = canvas.getContext("2d");
+        const canvas = $("game");
+        const ctx = canvas.getContext("2d");
 
         const levels = [
             { name: "The Broken Deck", targetY: 240, par: 4, description: "Learn to align the energy beam.", obstacles: [{ x: 220, y: 75, w: 65, h: 75 }, { x: 570, y: 350, w: 80, h: 55 }] },
@@ -427,6 +433,7 @@
             { name: "The Cannon Hall", targetY: 170, par: 8, description: "Master the gravity mechanism.", obstacles: [{ x: 180, y: 320, w: 90, h: 75 }, { x: 350, y: 65, w: 70, h: 85 }, { x: 570, y: 320, w: 90, h: 75 }] },
             { name: "The Captain's Vault", targetY: 320, par: 9, description: "Complete the final precision challenge.", obstacles: [{ x: 170, y: 65, w: 75, h: 100 }, { x: 330, y: 350, w: 80, h: 65 }, { x: 500, y: 65, w: 75, h: 100 }, { x: 680, y: 350, w: 65, h: 65 }] }
         ];
+
         const achievementList = [
             { id: "first", icon: "🚀", name: "First Voyage", desc: "Complete your first level." },
             { id: "three", icon: "⭐", name: "Star Collector", desc: "Earn three stars in a level." },
@@ -435,42 +442,94 @@
             { id: "veteran", icon: "🏆", name: "Veteran Captain", desc: "Complete two campaigns." },
             { id: "quick", icon: "⚡", name: "Quick Thinker", desc: "Complete a level in three actions or fewer." }
         ];
-        const emitter = { x: 105, y: 240 }, mirror = { x: 400, y: 250 }, target = { x: 760, y: 240 };
-        const gravityVectors = [{ x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }, { x: 1, y: 0 }];
+
+        const emitter = { x: 105, y: 240 };
+        const mirror = { x: 400, y: 250 };
+        const target = { x: 760, y: 240 };
+
+        const gravityVectors = [
+            { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 0, y: -1 }, { x: 1, y: 0 }
+        ];
         const gravityNames = ["DOWN ↓", "LEFT ←", "UP ↑", "RIGHT →"];
 
         function defaultProfile() {
-            return { completedLevels: 0, totalStars: 0, totalActions: 0, campaignsWon: 0, bestStars: 0, achievements: [], completedIds: [], unlockedLevel: 0 };
+            return {
+                completedLevels: 0,
+                totalStars: 0,
+                totalActions: 0,
+                campaignsWon: 0,
+                bestStars: 0,
+                achievements: [],
+                completedIds: [],
+                unlockedLevel: 0
+            };
         }
+
         function loadProfile() {
-            try { return { ...defaultProfile(), ...JSON.parse(localStorage.getItem("galleonProfile") || "{}") } }
-            catch (e) { return defaultProfile() }
+            try {
+                return { ...defaultProfile(), ...JSON.parse(localStorage.getItem("galleonProfile") || "{}") };
+            } catch (e) {
+                return defaultProfile();
+            }
         }
+
         let profile = loadProfile();
-        let levelIndex = 0, angle = 0, actions = 0, gravityIndex = 0;
-        let obstacles = [], cannon = { x: 400, y: 410 };
-        let totalStars = 0, levelStars = 0;
-        let running = false, paused = false, won = false, failed = false, campaignComplete = false;
-        let animationTime = 0, shake = 0, swipeStart = null;
-        let soundEnabled = true, audioContext = null;
+        let levelIndex = 0;
+        let angle = 0;
+        let actions = 0;
+        let gravityIndex = 0;
+        let obstacles = [];
+        let cannon = { x: 400, y: 410 };
+        let totalStars = 0;
+        let levelStars = 0;
+        let running = false;
+        let paused = false;
+        let won = false;
+        let failed = false;
+        let campaignComplete = false;
+        let animationTime = 0;
+        let shake = 0;
+        let swipeStart = null;
+        let soundEnabled = true;
+        let audioContext = null;
 
         function saveProfile() {
-            try { localStorage.setItem("galleonProfile", JSON.stringify(profile)) } catch (e) { }
+            try {
+                localStorage.setItem("galleonProfile", JSON.stringify(profile));
+            } catch (e) { }
         }
+
         function toast(text) {
             $("toast").textContent = "🏆 " + text;
             $("toast").classList.add("show");
             setTimeout(() => $("toast").classList.remove("show"), 2500);
         }
+
         function unlock(id) {
             if (profile.achievements.includes(id)) return;
-            profile.achievements.push(id); saveProfile();
+            profile.achievements.push(id);
+            saveProfile();
             const a = achievementList.find(x => x.id === id);
             if (a) toast(a.name + " unlocked!");
         }
-        function hideScreens() { document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden")) }
-        function showMenu() { running = false; paused = false; hideScreens(); $("mainMenu").classList.remove("hidden"); updateHUD() }
-        function showInstructions() { hideScreens(); $("instructionsScreen").classList.remove("hidden") }
+
+        function hideScreens() {
+            document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+        }
+
+        function showMenu() {
+            running = false;
+            paused = false;
+            hideScreens();
+            $("mainMenu").classList.remove("hidden");
+            updateHUD();
+        }
+
+        function showInstructions() {
+            hideScreens();
+            $("instructionsScreen").classList.remove("hidden");
+        }
+
         function showStats() {
             hideScreens();
             $("statLevels").textContent = profile.completedLevels;
@@ -481,8 +540,11 @@
             $("statAchievements").textContent = profile.achievements.length + " / 6";
             $("statsScreen").classList.remove("hidden");
         }
+
         function showAchievements() {
-            hideScreens(); const grid = $("achievementGrid"); grid.innerHTML = "";
+            hideScreens();
+            const grid = $("achievementGrid");
+            grid.innerHTML = "";
             achievementList.forEach(a => {
                 const unlocked = profile.achievements.includes(a.id);
                 const item = document.createElement("div");
@@ -492,31 +554,56 @@
             });
             $("achievementsScreen").classList.remove("hidden");
         }
+
         function showLevelSelect() {
-            hideScreens(); const list = $("levelList"); list.innerHTML = "";
+            hideScreens();
+            const list = $("levelList");
+            list.innerHTML = "";
             levels.forEach((L, i) => {
                 const unlocked = i <= profile.unlockedLevel;
                 const btn = document.createElement("button");
-                btn.className = "levelChoice"; btn.disabled = !unlocked;
+                btn.className = "levelChoice";
+                btn.disabled = !unlocked;
                 const done = profile.completedIds.includes(i);
                 btn.innerHTML = "<strong>LEVEL " + (i + 1) + ": " + L.name + "</strong><br>" + L.description + "<br>" + (done ? "✓ Completed" : "⭐ Not completed") + (unlocked ? "" : " · 🔒 Locked");
-                btn.onclick = () => { levelIndex = i; totalStars = 0; startSelectedLevel() };
+                btn.onclick = () => {
+                    levelIndex = i;
+                    totalStars = 0;
+                    startSelectedLevel();
+                };
                 list.appendChild(btn);
             });
             $("levelSelectScreen").classList.remove("hidden");
         }
-        function startSelectedLevel() { hideScreens(); running = true; paused = false; loadLevel() }
+
+        function startSelectedLevel() {
+            hideScreens();
+            running = true;
+            paused = false;
+            loadLevel();
+        }
+
         function startGame() {
-            hideScreens(); running = true; paused = false;
+            hideScreens();
+            running = true;
+            paused = false;
             if (campaignComplete) resetCampaign();
             levelIndex = Math.min(levelIndex, profile.unlockedLevel);
             loadLevel();
         }
+
         function pauseGame() {
             if (!running || paused || won || failed) return;
-            paused = true; $("pauseScreen").classList.remove("hidden"); updateHUD();
+            paused = true;
+            $("pauseScreen").classList.remove("hidden");
+            updateHUD();
         }
-        function resumeGame() { paused = false; $("pauseScreen").classList.add("hidden"); updateHUD() }
+
+        function resumeGame() {
+            paused = false;
+            $("pauseScreen").classList.add("hidden");
+            updateHUD();
+        }
 
         function audio() {
             if (!audioContext) {
@@ -526,36 +613,62 @@
             if (audioContext && audioContext.state === "suspended") audioContext.resume();
             return audioContext;
         }
+
         function tone(freq, duration = .12, type = "sine", volume = .05) {
             if (!soundEnabled) return;
-            const ac = audio(); if (!ac) return;
-            const osc = ac.createOscillator(), gain = ac.createGain();
-            osc.type = type; osc.frequency.value = freq;
+            const ac = audio();
+            if (!ac) return;
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
             gain.gain.setValueAtTime(volume, ac.currentTime);
             gain.gain.exponentialRampToValueAtTime(.001, ac.currentTime + duration);
-            osc.connect(gain); gain.connect(ac.destination); osc.start(); osc.stop(ac.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start();
+            osc.stop(ac.currentTime + duration);
         }
+
         function toggleSound() {
             soundEnabled = !soundEnabled;
             $("soundButton").textContent = soundEnabled ? "🔊 Sound ON" : "🔇 Sound OFF";
             if (soundEnabled) tone(440);
         }
+
         function toggleFullscreen() {
-            if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => { });
-            else document.exitFullscreen?.();
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen?.().catch(() => { });
+            } else {
+                document.exitFullscreen?.();
+            }
         }
 
-        function resetCampaign() { levelIndex = 0; totalStars = 0; campaignComplete = false; levelStars = 0 }
+        function resetCampaign() {
+            levelIndex = 0;
+            totalStars = 0;
+            campaignComplete = false;
+            levelStars = 0;
+        }
+
         function loadLevel() {
             const L = levels[levelIndex];
-            angle = 0; actions = 0; gravityIndex = 0;
-            won = false; failed = false; levelStars = 0; shake = 0;
+            angle = 0;
+            actions = 0;
+            gravityIndex = 0;
+            won = false;
+            failed = false;
+            levelStars = 0;
+            shake = 0;
             obstacles = L.obstacles.map(o => ({ ...o }));
-            cannon = { x: 400, y: 410 }; target.y = L.targetY;
+            cannon = { x: 400, y: 410 };
+            target.y = L.targetY;
             $("objective").textContent = "LEVEL " + (levelIndex + 1) + ": " + L.name + " — " + L.description;
             $("message").textContent = "Adjust the mirror to direct the energy beam.";
-            updateHUD(); draw();
+            updateHUD();
+            draw();
         }
+
         function updateHUD() {
             $("levelDisplay").textContent = (levelIndex + 1) + " / 5";
             $("actionDisplay").textContent = actions;
@@ -567,228 +680,426 @@
 
         function segmentRect(x1, y1, x2, y2, r) {
             let tmin = 0, tmax = 1;
-            for (const [start, min, delta, size] of [[x1, r.x, x2 - x1, r.w], [y1, r.y, y2 - y1, r.h]]) {
-                if (Math.abs(delta) < 1e-8) { if (start < min || start > min + size) return null }
-                else {
-                    let a = (min - start) / delta, b = (min + size - start) / delta;
+            for (const [start, min, delta, size] of [
+                [x1, r.x, x2 - x1, r.w],
+                [y1, r.y, y2 - y1, r.h]
+            ]) {
+                if (Math.abs(delta) < 1e-8) {
+                    if (start < min || start > min + size) return null;
+                } else {
+                    let a = (min - start) / delta;
+                    let b = (min + size - start) / delta;
                     if (a > b) [a, b] = [b, a];
-                    tmin = Math.max(tmin, a); tmax = Math.min(tmax, b);
+                    tmin = Math.max(tmin, a);
+                    tmax = Math.min(tmax, b);
                     if (tmin > tmax) return null;
                 }
             }
             return tmin;
         }
+
         function beamData() {
             const rad = angle * Math.PI / 180;
-            const dx = Math.cos(2 * rad), dy = Math.sin(2 * rad);
-            const endX = mirror.x + dx * 500, endY = mirror.y + dy * 500;
-            let nearest = 1, blocked = false;
+            const dx = Math.cos(2 * rad);
+            const dy = Math.sin(2 * rad);
+            const endX = mirror.x + dx * 500;
+            const endY = mirror.y + dy * 500;
+            let nearest = 1;
+            let blocked = false;
+
             obstacles.forEach(o => {
                 const t = segmentRect(mirror.x, mirror.y, endX, endY, o);
-                if (t !== null && t < nearest) { nearest = t; blocked = true }
+                if (t !== null && t < nearest) {
+                    nearest = t;
+                    blocked = true;
+                }
             });
-            const targetT = (target.x - mirror.x) / dx;
+
+            const targetT = Math.abs(dx) < 1e-8 ? Infinity : (target.x - mirror.x) / dx;
             const targetYAtBeam = mirror.y + dy * targetT;
-            const reaches = dx > 0 && targetT > 0 && Math.abs(targetYAtBeam - target.y) < 19 && targetT / 500 < nearest;
-            return { dx, dy, endX: mirror.x + dx * 500 * nearest, endY: mirror.y + dy * 500 * nearest, blocked, reaches };
+            const reaches = dx > 1e-8 && targetT > 0 && Number.isFinite(targetYAtBeam) && Math.abs(targetYAtBeam - target.y) < 19 && targetT / 500 < nearest;
+
+            return {
+                dx, dy,
+                endX: mirror.x + dx * 500 * nearest,
+                endY: mirror.y + dy * 500 * nearest,
+                blocked, reaches
+            };
         }
+
         function ballastCollision() {
-            return obstacles.some(o => cannon.x + 22 > o.x && cannon.x - 22 < o.x + o.w && cannon.y + 22 > o.y && cannon.y - 22 < o.y + o.h) || Math.hypot(cannon.x - mirror.x, cannon.y - mirror.y) < 48;
+            return obstacles.some(o =>
+                cannon.x + 22 > o.x && cannon.x - 22 < o.x + o.w &&
+                cannon.y + 22 > o.y && cannon.y - 22 < o.y + o.h
+            ) || Math.hypot(cannon.x - mirror.x, cannon.y - mirror.y) < 48;
         }
+
         function rotate(direction) {
             if (!running || paused || won || failed || campaignComplete) return;
-            angle = (angle + direction * 2.5 + 180) % 180; actions++;
+
+            angle = (angle + direction * 2.5 + 180) % 180;
+            actions++;
             tone(260, .07, "triangle", .035);
+
             if (actions % 5 === 0) {
                 gravityIndex = (gravityIndex + 1) % 4;
                 const v = gravityVectors[gravityIndex];
                 cannon.x = Math.max(45, Math.min(805, cannon.x + v.x * 35));
                 cannon.y = Math.max(45, Math.min(410, cannon.y + v.y * 35));
                 tone(145, .2, "sawtooth", .045);
+
                 if (ballastCollision()) {
-                    failed = true; shake = 13;
+                    failed = true;
+                    shake = 13;
                     $("message").textContent = "Ballast collision! Restart the level.";
                     tone(90, .4, "sawtooth", .07);
                 }
             }
+
             const result = beamData();
-            if (!failed && result.reaches) { completeLevel(); return }
-            if (!failed) $("message").textContent = result.blocked ? "The beam is blocked. Try another angle." : "Keep adjusting the mirror.";
-            updateHUD(); draw();
+
+            if (!failed && result.reaches) {
+                completeLevel();
+                return;
+            }
+
+            if (!failed) {
+                $("message").textContent = result.blocked ? "The beam is blocked. Try another angle." : "Keep adjusting the mirror.";
+            }
+
+            updateHUD();
+            draw();
         }
-        function restartLevel() { if (running && !campaignComplete) loadLevel() }
+
+        function restartLevel() {
+            if (running && !campaignComplete) loadLevel();
+        }
 
         function completeLevel() {
+            if (won) return;
             won = true;
+
             const par = levels[levelIndex].par;
             levelStars = actions <= par ? 3 : actions <= par + 3 ? 2 : 1;
             totalStars += levelStars;
-            if (!profile.completedIds.includes(levelIndex)) {
-                profile.completedIds.push(levelIndex); profile.completedLevels++;
+
+            const isFirstCompletion = !profile.completedIds.includes(levelIndex);
+
+            if (isFirstCompletion) {
+                profile.completedIds.push(levelIndex);
+                profile.completedLevels++;
+                profile.totalStars += levelStars;
+                profile.totalActions += actions;
             }
-            profile.totalStars += levelStars;
-            profile.totalActions += actions;
+
             profile.bestStars = Math.max(profile.bestStars, totalStars);
             profile.unlockedLevel = Math.max(profile.unlockedLevel, Math.min(4, levelIndex + 1));
+
             unlock("first");
             if (levelStars === 3) unlock("three");
             if (actions <= 3) unlock("quick");
+
             saveProfile();
-            tone(523, .2); setTimeout(() => tone(659, .2), 170); setTimeout(() => tone(784, .3), 340);
+
+            tone(523, .2);
+            setTimeout(() => tone(659, .2), 170);
+            setTimeout(() => tone(784, .3), 340);
+
             $("message").textContent = "Level completed! You earned " + levelStars + " stars.";
-            updateHUD(); draw();
+            updateHUD();
+            draw();
+
             setTimeout(() => {
                 if (!running || paused) return;
+
                 if (levelIndex < 4) {
-                    levelIndex++; loadLevel();
+                    levelIndex++;
+                    loadLevel();
                 } else {
                     campaignComplete = true;
                     profile.campaignsWon++;
                     unlock("explorer");
+
                     if (profile.campaignsWon >= 2) unlock("veteran");
                     if (totalStars === 15) unlock("perfect");
+
                     saveProfile();
+
                     $("finalStars").textContent = totalStars + " / 15 ⭐";
                     $("victoryScreen").classList.remove("hidden");
-                    updateHUD(); draw();
+                    updateHUD();
+                    draw();
                 }
             }, 1500);
         }
 
         function drawBackground() {
             const g = ctx.createLinearGradient(0, 0, 0, 480);
-            g.addColorStop(0, "#07516a"); g.addColorStop(.6, "#092f45"); g.addColorStop(1, "#031923");
-            ctx.fillStyle = g; ctx.fillRect(0, 0, 850, 480);
+            g.addColorStop(0, "#07516a");
+            g.addColorStop(.6, "#092f45");
+            g.addColorStop(1, "#031923");
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 850, 480);
+
             for (let i = 0; i < 7; i++) {
                 const x = (i * 155 + animationTime * .2) % 1050 - 100;
                 ctx.fillStyle = "rgba(170,240,245,.05)";
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 65, 0); ctx.lineTo(x + 220, 440); ctx.lineTo(x + 120, 440); ctx.closePath(); ctx.fill();
-            }
-            ctx.fillStyle = "#49301e"; ctx.fillRect(0, 0, 850, 17); ctx.fillRect(0, 17, 18, 418); ctx.fillRect(832, 17, 18, 418);
-            for (let x = 0; x < 850; x += 70) {
-                ctx.fillStyle = "#a77a47"; ctx.fillRect(x, 435, 68, 43);
-                ctx.strokeStyle = "#56391f"; ctx.strokeRect(x, 435, 68, 43);
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x + 65, 0);
+                ctx.lineTo(x + 220, 440);
+                ctx.lineTo(x + 120, 440);
+                ctx.closePath();
+                ctx.fill();
             }
 
-            function drawParticles() {
-                for (let i = 0; i < 40; i++) {
-                    const x = (i * 97 + Math.sin(animationTime / 30 + i) * 12) % 850;
-                    const y = (i * 71 - animationTime * (.3 + i % 3 * .12) + 1000) % 480;
-                    ctx.strokeStyle = "rgba(160,235,245,.3)";
-                    ctx.beginPath(); ctx.arc(x, y, 2 + i % 3, 0, Math.PI * 2); ctx.stroke();
-                }
+            ctx.fillStyle = "#49301e";
+            ctx.fillRect(0, 0, 850, 17);
+            ctx.fillRect(0, 17, 18, 418);
+            ctx.fillRect(832, 17, 18, 418);
+
+            for (let x = 0; x < 850; x += 70) {
+                ctx.fillStyle = "#a77a47";
+                ctx.fillRect(x, 435, 68, 43);
+                ctx.strokeStyle = "#56391f";
+                ctx.strokeRect(x, 435, 68, 43);
             }
-            tyle = g; ctx.fillRect(o.x, o.y, o.w, o.h);
-            ctx.strokeStyle = "#e2b879"; ctx.lineWidth = 3; ctx.strokeRect(o.x, o.y, o.w, o.h);
-            ctx.strokeStyle = "rgba(35,20,12,.6)"; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + o.w, o.y + o.h);
-            ctx.moveTo(o.x + o.w, o.y); ctx.lineTo(o.x, o.y + o.h); ctx.stroke();
-        });
+
+            for (const x of [95, 285, 565, 755]) {
+                ctx.fillStyle = "#563c28";
+                ctx.beginPath();
+                ctx.arc(x, 65, 23, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = "#d2a66e";
+                ctx.lineWidth = 5;
+                ctx.stroke();
+                ctx.fillStyle = "#0e8498";
+                ctx.beginPath();
+                ctx.arc(x, 65, 16, 0, Math.PI * 2);
+                ctx.fill();
+            }
         }
+
+        function drawParticles() {
+            for (let i = 0; i < 40; i++) {
+                const x = (i * 97 + Math.sin(animationTime / 30 + i) * 12) % 850;
+                const y = (i * 71 - animationTime * (.3 + i % 3 * .12) + 1000) % 480;
+                ctx.strokeStyle = "rgba(160,235,245,.3)";
+                ctx.beginPath();
+                ctx.arc(x, y, 2 + i % 3, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        function drawObstacles() {
+            obstacles.forEach(o => {
+                const g = ctx.createLinearGradient(o.x, o.y, o.x + o.w, o.y + o.h);
+                g.addColorStop(0, "#b27a43");
+                g.addColorStop(1, "#54351f");
+                ctx.fillStyle = g;
+                ctx.fillRect(o.x, o.y, o.w, o.h);
+                ctx.strokeStyle = "#e2b879";
+                ctx.lineWidth = 3;
+                ctx.strokeRect(o.x, o.y, o.w, o.h);
+                ctx.strokeStyle = "rgba(35,20,12,.6)";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(o.x, o.y);
+                ctx.lineTo(o.x + o.w, o.y + o.h);
+                ctx.moveTo(o.x + o.w, o.y);
+                ctx.lineTo(o.x, o.y + o.h);
+                ctx.stroke();
+            });
+        }
+
         function drawMachine() {
             const glow = ctx.createRadialGradient(emitter.x, emitter.y, 2, emitter.x, emitter.y, 32);
-            glow.addColorStop(0, "#c7ffff"); glow.addColorStop(1, "rgba(0,200,255,0)");
-            ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 32, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#a8bec3"; ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 17, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#49efff"; ctx.beginPath(); ctx.arc(emitter.x, emitter.y, 8, 0, Math.PI * 2); ctx.fill();
-            ctx.save(); ctx.translate(mirror.x, mirror.y); ctx.rotate(angle * Math.PI / 180);
-            ctx.shadowColor = "#4af4ff"; ctx.shadowBlur = 18;
-            ctx.fillStyle = "#e2fafa"; ctx.fillRect(-47, -8, 94, 16);
-            ctx.fillStyle = "#45eaff"; ctx.fillRect(-43, -2, 86, 4); ctx.restore();
+            glow.addColorStop(0, "#c7ffff");
+            glow.addColorStop(1, "rgba(0,200,255,0)");
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(emitter.x, emitter.y, 32, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#a8bec3";
+            ctx.beginPath();
+            ctx.arc(emitter.x, emitter.y, 17, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#49efff";
+            ctx.beginPath();
+            ctx.arc(emitter.x, emitter.y, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(mirror.x, mirror.y);
+            ctx.rotate(angle * Math.PI / 180);
+            ctx.shadowColor = "#4af4ff";
+            ctx.shadowBlur = 18;
+            ctx.fillStyle = "#e2fafa";
+            ctx.fillRect(-47, -8, 94, 16);
+            ctx.fillStyle = "#45eaff";
+            ctx.fillRect(-43, -2, 86, 4);
+            ctx.restore();
+
             const pulse = 27 + Math.sin(animationTime / 8) * 4;
-            ctx.save(); ctx.shadowColor = "#f9d26b"; ctx.shadowBlur = 20;
-            ctx.strokeStyle = won ? "#58ffab" : "#f7d36c"; ctx.lineWidth = 5;
-            ctx.beginPath(); ctx.arc(target.x, target.y, pulse, 0, Math.PI * 2); ctx.stroke();
-            ctx.beginPath(); ctx.arc(target.x, target.y, 12, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-            ctx.fillStyle = "#7b4d2c"; ctx.fillRect(cannon.x - 25, cannon.y - 20, 50, 40);
-            ctx.strokeStyle = "#d7a76c"; ctx.lineWidth = 3; ctx.strokeRect(cannon.x - 25, cannon.y - 20, 50, 40);
-            ctx.fillStyle = "#485f68"; ctx.beginPath(); ctx.arc(cannon.x, cannon.y, 15, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#9bb9bf"; ctx.beginPath(); ctx.arc(cannon.x, cannon.y, 7, 0, Math.PI * 2); ctx.fill();
+            ctx.save();
+            ctx.shadowColor = "#f9d26b";
+            ctx.shadowBlur = 20;
+            ctx.strokeStyle = won ? "#58ffab" : "#f7d36c";
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(target.x, target.y, pulse, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(target.x, target.y, 12, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = "#7b4d2c";
+            ctx.fillRect(cannon.x - 25, cannon.y - 20, 50, 40);
+            ctx.strokeStyle = "#d7a76c";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(cannon.x - 25, cannon.y - 20, 50, 40);
+
+            ctx.fillStyle = "#485f68";
+            ctx.beginPath();
+            ctx.arc(cannon.x, cannon.y, 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#9bb9bf";
+            ctx.beginPath();
+            ctx.arc(cannon.x, cannon.y, 7, 0, Math.PI * 2);
+            ctx.fill();
         }
+
         function drawBeam() {
-            const b = beamData(); ctx.save(); ctx.lineCap = "round";
-            ctx.strokeStyle = "rgba(54,234,255,.2)"; ctx.lineWidth = 16; ctx.shadowBlur = 25; ctx.shadowColor = "#00eaff";
-            ctx.beginPath(); ctx.moveTo(emitter.x, emitter.y); ctx.lineTo(mirror.x, mirror.y); ctx.lineTo(b.endX, b.endY); ctx.stroke();
-            ctx.strokeStyle = b.blocked ? "#ff9a4b" : "#a1ffff"; ctx.lineWidth = 3; ctx.shadowBlur = 12;
-            ctx.beginPath(); ctx.moveTo(emitter.x, emitter.y); ctx.lineTo(mirror.x, mirror.y); ctx.lineTo(b.endX, b.endY); ctx.stroke(); ctx.restore();
+            const b = beamData();
+            ctx.save();
+            ctx.lineCap = "round";
+            ctx.strokeStyle = "rgba(54,234,255,.2)";
+            ctx.lineWidth = 16;
+            ctx.shadowBlur = 25;
+            ctx.shadowColor = "#00eaff";
+            ctx.beginPath();
+            ctx.moveTo(emitter.x, emitter.y);
+            ctx.lineTo(mirror.x, mirror.y);
+            ctx.lineTo(b.endX, b.endY);
+            ctx.stroke();
+
+            ctx.strokeStyle = b.blocked ? "#ff9a4b" : "#a1ffff";
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.moveTo(emitter.x, emitter.y);
+            ctx.lineTo(mirror.x, mirror.y);
+            ctx.lineTo(b.endX, b.endY);
+            ctx.stroke();
+            ctx.restore();
         }
+
         function draw() {
             ctx.save();
-            if (shake > 0) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= .86 }
-            drawBackground(); drawParticles(); drawObstacles(); drawBeam(); drawMachine();
+
+            if (shake > 0) {
+                ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+                shake *= .86;
+            }
+
+            drawBackground();
+            drawParticles();
+            drawObstacles();
+            drawBeam();
+            drawMachine();
+
             const v = gravityVectors[gravityIndex];
-            ctx.strokeStyle = "#ffbd62"; ctx.lineWidth = 5;
-            ctx.beginPath(); ctx.moveTo(790, 65); ctx.lineTo(790 + v.x * 30, 65 + v.y * 30); ctx.stroke();
-            ctx.fillStyle = "white"; ctx.font = "12px Arial";
+            ctx.strokeStyle = "#ffbd62";
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(790, 65);
+            ctx.lineTo(790 + v.x * 30, 65 + v.y * 30);
+            ctx.stroke();
+
+            ctx.fillStyle = "white";
+            ctx.font = "12px Arial";
             ctx.fillText("ENERGY SOURCE", 35, 205);
             ctx.fillText("MIRROR", 365, 290);
             ctx.fillText("TARGET", 730, target.y - 42);
             ctx.fillText("BALLAST", cannon.x - 25, cannon.y + 36);
+
             if (won || campaignComplete || failed) {
-                ctx.fillStyle = "rgba(0,0,0,.7)"; ctx.fillRect(150, 170, 550, 110);
-                ctx.textAlign = "center"; ctx.font = "bold 27px Arial";
+                ctx.fillStyle = "rgba(0,0,0,.7)";
+                ctx.fillRect(150, 170, 550, 110);
+                ctx.textAlign = "center";
+                ctx.font = "bold 27px Arial";
                 ctx.fillStyle = failed ? "#ff8888" : "#66ffad";
-                ctx.fillText(failed ? "BALLAST COLLISION!" : campaignComplete ? "CAMPAIGN COMPLETED!" : "LEVEL COMPLETED!", 425, 215);
-                ctx.font = "19px Arial"; ctx.fillStyle = "#fff";
+                ctx.fillText(
+                    failed ? "BALLAST COLLISION!" : campaignComplete ? "CAMPAIGN COMPLETED!" : "LEVEL COMPLETED!",
+                    425, 215
+                );
+                ctx.font = "19px Arial";
+                ctx.fillStyle = "#fff";
                 ctx.fillText(failed ? "Restart to try again." : "Stars earned: " + levelStars, 425, 250);
                 ctx.textAlign = "left";
             }
+
             ctx.restore();
         }
-        for (const x of [95, 285, 565, 755]) {
-            ctx.fillStyle = "#563c28"; ctx.beginPath(); ctx.arc(x, 65, 23, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = "#d2a66e"; ctx.lineWidth = 5; ctx.stroke();
-            ctx.fillStyle = "#0e8498"; ctx.beginPath(); ctx.arc(x, 65, 16, 0, Math.PI * 2); ctx.fill();
-        }
-        }
 
-        for (const x of [95, 285, 565, 755]) {
-            ctx.fillStyle = "#563c28"; ctx.beginPath(); ctx.arc(x, 65, 23, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = "#d2a66e"; ctx.lineWidth = 5; ctx.stroke();
-            ctx.fillStyle = "#0e8498"; ctx.beginPath(); ctx.arc(x, 65, 16, 0, Math.PI * 2); ctx.fill();
-        }
-        }
+        $("leftButton").addEventListener("pointerdown", e => {
+            e.preventDefault();
+            rotate(-1);
+        });
 
+        $("rightButton").addEventListener("pointerdown", e => {
+            e.preventDefault();
+            rotate(1);
+        });
 
         canvas.addEventListener("pointerdown", e => {
             if (!running || paused) return;
             canvas.setPointerCapture(e.pointerId);
             swipeStart = { x: e.clientX, y: e.clientY };
         });
+
         canvas.addEventListener("pointerup", e => {
             if (!swipeStart) return;
-            const dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+            const dx = e.clientX - swipeStart.x;
+            const dy = e.clientY - swipeStart.y;
+
             if (Math.abs(dx) > 20) rotate(dx > 0 ? 1 : -1);
             else if (Math.abs(dy) > 20) rotate(dy < 0 ? 1 : -1);
+
             swipeStart = null;
         });
-        canvas.addEventListener("pointercancel", () => swipeStart = null);
+
+        canvas.addEventListener("pointercancel", () => {
+            swipeStart = null;
+        });
+
         document.addEventListener("keydown", e => {
-            if (e.key === "Escape" && running) { paused ? resumeGame() : pauseGame() }
+            if (e.key === "Escape" && running) {
+                paused ? resumeGame() : pauseGame();
+            }
+
             if (e.key.toLowerCase() === "a" || e.key === "ArrowLeft") rotate(-1);
             if (e.key.toLowerCase() === "d" || e.key === "ArrowRight") rotate(1);
         });
-        let animationTime = 0;
+
         function animationLoop() {
             animationTime++;
-            if (running && !paused && !failed && !campaignComplete) draw();
+
+            if (running && !paused && !failed && !campaignComplete) {
+                draw();
+            }
+
             requestAnimationFrame(animationLoop);
         }
-        updateHUD(); draw(); animationLoop();
+
+        updateHUD();
+        draw();
+        animationLoop();
     </script>
 </body>
 
-</html>(Math.abs(dy) > 20) rotate(dy < 0 ? 1 : -1); swipeStart=null; }); canvas.addEventListener("pointercancel", ()=>
-    swipeStart = null);
-    document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && running) { paused ? resumeGame() : pauseGame() }
-    if (e.key.toLowerCase() === "a" || e.key === "ArrowLeft") rotate(-1);
-    if (e.key.toLowerCase() === "d" || e.key === "ArrowRight") rotate(1);
-    });
-    let animationTime = 0;
-    function animationLoop() {
-    animationTime++;
-    if (running && !paused && !failed && !campaignComplete) draw();
-    requestAnimationFrame(animationLoop);
-    }
-    updateHUD(); draw(); animationLoop()
+</html>
